@@ -7,13 +7,16 @@ const int = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 })
 export function inchFraction(inches: number): string {
   const sixtyFourths = Math.round(inches * 64)
   const whole = Math.floor(sixtyFourths / 64)
-  let rest = sixtyFourths % 64
-  if (rest !== 0) while (rest % 2 === 0) rest /= 2
-  const frac = rest === 0 ? '' : rest === 1 ? '1/64' : rest === 32 ? '1/2' : rest === 16 ? '1/4' : rest === 48 ? '3/4' : `${rest}/64`
-  if (whole === 0) return `${frac}"`
-  return frac ? `${whole} ${frac}"` : `${whole}"`
+  let num = sixtyFourths % 64
+  let den = 64
+  // reduce the fraction: 48/64 is 3/4, 34/64 is 17/32
+  while (num > 0 && num % 2 === 0) {
+    num /= 2
+    den /= 2
+  }
+  if (num === 0) return `${whole}"`
+  return `${whole ? `${whole} ` : ''}${num}/${den}"`
 }
-
 export function mmText(inches: number): string {
   return `${(inches * MM_PER_INCH).toFixed(2)} mm`
 }

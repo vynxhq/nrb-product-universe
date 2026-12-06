@@ -75,7 +75,8 @@ export function encodeLines(lines: RequestLine[]): string {
   return lines
     .map((l) => {
       const fields = l.custom ? ['c', l.partNumber, l.family, l.spec, l.material, l.qty] : [l.productId ?? '', l.material, l.qty]
-      return fields.map((f) => encodeURIComponent(String(f))).join(SEP)
+      // a comma separates lines, so a comma inside a field must be encoded
+      return fields.map((f) => encodeURIComponent(String(f)).replaceAll(',', '%2C')).join(SEP)
     })
     .join(',')
 }

@@ -67,7 +67,8 @@ export function choices(slug: string, kind: ChoiceKind, step: 'a' | 'b', fixed: 
     const count = fixed === null ? bucket.length : bucket.filter((p) => facets(p, kind)[step === 'a' ? 1 : 0] === fixed).length
     out.push({ value, label: valueLabel(kind, step, value), count, available: count > 0 })
   }
-  return out.sort((x, y) => Number(x.available) - Number(y.available) || x.value.localeCompare(y.value, 'en', { numeric: true }))
+  // what is in range comes first; within each group the smaller size, then the code
+  return out.sort((x, y) => Number(y.available) - Number(x.available) || x.value.localeCompare(y.value, 'en', { numeric: true }))
 }
 
 /** The products that match the choices made so far. */

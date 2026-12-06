@@ -78,7 +78,7 @@ function ActiveFilters({ filters, onRemove, onClear }: { filters: Filters; onRem
       if (option) items.push({ facet: facet.key, value: String(value), label: optionLabel(facet.key, option) })
     }
   }
-  if (filters.d) items.push({ facet: 'd', value: '1', label: 'Dimensions confirmed by NRB' })
+  if (filters.d) items.push({ facet: 'd', value: '1', label: 'Dimensions published by NRB' })
   if (!items.length) return null
   return (
     <div className="active-filters" aria-label="Active filters">
@@ -146,7 +146,7 @@ export default function CataloguePage() {
       <div className="facet">
         <label className="check">
           <input type="checkbox" checked={filters.d} onChange={() => toggle('d', '1')} />
-          <span>Dimensions confirmed by NRB</span>
+          <span>Dimensions published by NRB</span>
           <span className="n">{facetCounts(base, filters, 'd').get('1') ?? 0}</span>
         </label>
       </div>

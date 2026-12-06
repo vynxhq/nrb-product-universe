@@ -53,14 +53,15 @@ function fromRow(r: RawRow): Summary {
     const end = (e: RawEnd): End => ({ size: e[0], sizeIn: e[1], code: e[2] as EndCode })
   const ends = r[8] && r[9] ? { t1: end(r[8]), t2: end(r[9]) } : null
   const endCodes: EndCode[] = ends ? [ends.t1.code, ends.t2.code] : []
+  // the data file holds the nominal size in inches; the site works with the dash number (1/4" is 4)
+  const dashSize = r[4] === null ? null : dashOf(r[4])
   return {
     id: r[0],
     partNumber: r[1],
     family: FAMILY_NAME[r[2]] ?? r[2],
     familySlug: r[2],
     size: r[3],
-    // the data file holds the nominal size in inches; the site works with the dash number (1/4" is 4)
-    dashSize: r[4] === null ? null : dashOf(r[4]),
+    dashSize,
     psi: r[5],
     bar: r[6],
     threadOrType: r[7],
@@ -70,7 +71,7 @@ function fromRow(r: RawRow): Summary {
     hasModel: r[12] === 1,
     draft: r[13] === 1,
     dims: { F: r[14], L: r[15], OD: r[16], ID: r[17] },
-    sizeKeys: sizeKeysOf(r[3], r[4], ends),
+    sizeKeys: sizeKeysOf(r[3], dashSize, ends),
     threadKeys: threadKeysOf(r[7], endCodes),
     endCodes,
     source: r[18],
@@ -183,7 +184,9 @@ export function compatibility(p: Summary): Compatibility {
         const c = componentsAt(dash, '20K')
         const items = [c.nut, c.insert, c.ferrule].filter((x): x is Summary => Boolean(x))
         if (items.length) result.groups.push({ title: `${label}, ${e.size}" MP: assembles with`, items })
-        else result.gaps.push(`No nut, insert or ferrule is listed for the ${e.size}" medium-pressure end (size -${padDash(dash)}). Ask NRB what assembles with this end.`)
+        // the grooved ferrules stop one size below the nuts: say so where the range has none
+        if (c.nut && !c.ferrule) result.gaps.push(`No grooved ferrule is listed for the ${e.size}" end (size -${padDash(dash)}) in the 20K series. Ask NRB what assembles with this end.`)
+        if (!items.length) result.gaps.push(`No nut, insert or ferrule is listed for the ${e.size}" medium-pressure end (size -${padDash(dash)}). Ask NRB what assembles with this end.`)
       } else if (e.code === 'HP') {
         result.gaps.push(`The ${e.size}" high-pressure end needs its own nut and insert. Ask NRB which ones assemble with it.`)
       }

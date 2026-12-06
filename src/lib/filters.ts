@@ -19,7 +19,7 @@ export interface Filters {
   p: number[]
   /** Materials. */
   m: string[]
-  /** Only products whose dimensions NRB's catalogue confirms. */
+  /** Only products whose dimensions NRB's own catalogue publishes. */
   d: boolean
 }
 
@@ -82,7 +82,7 @@ function matches(p: Summary, f: Filters): boolean {
   if (f.e.length && !p.endCodes.some((c) => f.e.includes(c))) return false
   if (f.p.length && !f.p.includes(p.psi)) return false
   if (f.m.length && !p.materials.some((m) => f.m.includes(m))) return false
-  if (f.d && !(p.confirmed && Object.values(p.dims).some((v) => v !== null))) return false
+  if (f.d && !p.confirmed) return false
   return true
 }
 
@@ -92,9 +92,14 @@ export function applyFilters(list: Summary[], f: Filters): Summary[] {
 
 /** Result counts for one facet while every other facet keeps its selection, so each choice shows what it would give. */
 export function facetCounts(list: Summary[], f: Filters, facet: FacetKey): Map<string, number> {
-  const others: Filters = { ...f, [facet]: facet === 'd' ? false : [] }
-  const base = applyFilters(list, others)
   const counts = new Map<string, number>()
+  // a switch has one value: the count is how many products pass with it on, whatever its current position
+  if (facet === 'd') {
+    counts.set('1', applyFilters(list, { ...f, d: true }).length)
+    return counts
+  }
+  const others: Filters = { ...f, [facet]: [] }
+  const base = applyFilters(list, others)
   const add = (key: string) => counts.set(key, (counts.get(key) ?? 0) + 1)
   for (const p of base) {
     if (facet === 'f') add(p.familySlug)
@@ -103,7 +108,6 @@ export function facetCounts(list: Summary[], f: Filters, facet: FacetKey): Map<s
     else if (facet === 'e') for (const c of p.endCodes) add(c)
     else if (facet === 'p') add(String(p.psi))
     else if (facet === 'm') for (const m of p.materials) add(m)
-    else if (facet === 'd') add('1')
   }
   return counts
 }
