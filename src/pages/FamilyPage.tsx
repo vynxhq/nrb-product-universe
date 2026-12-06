@@ -32,7 +32,7 @@ export default function FamilyPage() {
   const list = useMemo(() => products.filter((p) => p.familySlug === slug), [slug])
   if (!family) {
     return (
-      <main className="wrap page">
+      <main id="main" tabIndex={-1} className="wrap page">
         <div className="big-state stack">
           <h1>This family is not in the catalogue</h1>
           <Link className="btn btn-primary" to="/">
@@ -54,7 +54,7 @@ export default function FamilyPage() {
   const sample = list.find((p) => p.hasModel) ?? list[0]!
 
   return (
-    <main className="wrap page stack-l fade-in">
+    <main id="main" tabIndex={-1} className="wrap page stack-l fade-in">
       <nav className="crumbs" aria-label="Breadcrumb" style={{ marginBottom: 0 }}>
         <Link to="/">Home</Link>
         <Icon name="chevron" size={14} />

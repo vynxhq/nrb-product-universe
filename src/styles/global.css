@@ -917,11 +917,22 @@ textarea.input:focus {
 .crumbs a {
   color: var(--text-2);
   text-decoration: none;
+  /* a finger-sized target on a phone, without changing how the line reads */
+  display: inline-block;
+  padding-block: 6px;
+  margin-block: -6px;
 }
 
 .crumbs a:hover {
   color: var(--fg);
   text-decoration: underline;
+}
+
+/* the family link above a product's name: a finger-sized target on a phone */
+a.eyebrow {
+  display: inline-block;
+  padding-block: 10px;
+  margin-block: -10px;
 }
 
 .crumbs [aria-current] {
@@ -1173,8 +1184,9 @@ textarea.input:focus {
 }
 
 .tbl th {
+  /* sticks to the top of the table's own scroll box (the page header's height does not apply inside it) */
   position: sticky;
-  top: var(--header-h);
+  top: 0;
   z-index: 2;
   background: var(--panel-solid);
   font-size: 0.6875rem;
@@ -1999,6 +2011,29 @@ textarea.input:focus {
   body {
     padding-bottom: calc(50px + env(safe-area-inset-bottom));
   }
+
+  /* what is scrolled to or jumped to must clear the tab bar, never sit behind it */
+  html {
+    scroll-padding-bottom: calc(72px + env(safe-area-inset-bottom));
+  }
+
+  a,
+  button,
+  input,
+  select,
+  summary {
+    scroll-margin-block-end: calc(64px + env(safe-area-inset-bottom));
+  }
+}
+
+/* what is tabbed to or jumped to must not sit under the sticky header or a table's sticky column headings */
+a,
+button,
+input,
+select,
+summary,
+[id] {
+  scroll-margin-block-start: calc(var(--header-h) + 56px);
 }
 
 /* the schematic family drawings keep a hairline at any size */
@@ -2307,6 +2342,26 @@ textarea.input:focus {
   height: 100%;
 }
 
+/* the focusable wrapper of the 3D view and the 3D library's own box fill the stage */
+.stage-canvas .viewer,
+.stage-canvas .viewer > div {
+  width: 100%;
+  height: 100%;
+}
+
+.viewer:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+  border-radius: var(--r-m);
+}
+
+/* links inside tables are counts: give them a target the size of the row */
+.tbl td a:not(.pn) {
+  display: inline-block;
+  padding: 6px 10px;
+  margin: -6px -10px;
+}
+
 .stage-hint {
   z-index: 4;
 }
@@ -2435,6 +2490,12 @@ details.card > summary::marker {
 @media (min-width: 1024px) {
   .config-grid {
     grid-template-columns: minmax(0, 1.25fr) minmax(320px, 0.85fr);
+  }
+
+  /* on a wide screen the result stays in view while the steps are worked through */
+  .config-aside {
+    position: sticky;
+    top: calc(var(--header-h) + 12px);
   }
 }
 

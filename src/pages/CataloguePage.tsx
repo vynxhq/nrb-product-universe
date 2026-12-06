@@ -157,7 +157,7 @@ export default function CataloguePage() {
   )
 
   return (
-    <main className="wrap page stack-l fade-in">
+    <main id="main" tabIndex={-1} className="wrap page stack-l fade-in">
       <header className="stack" style={{ gap: 10 }}>
         <span className="eyebrow">Explore</span>
         <h1>Catalogue</h1>

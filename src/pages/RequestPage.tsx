@@ -88,7 +88,7 @@ export default function RequestPage() {
   }
 
   const body = (
-    <main className="wrap page stack-l fade-in">
+    <main id="main" tabIndex={-1} className="wrap page stack-l fade-in">
       <header className="stack" style={{ gap: 10 }}>
         <span className="eyebrow">Enquire</span>
         <h1>Request list</h1>
@@ -96,6 +96,15 @@ export default function RequestPage() {
           Nothing leaves this device until you press Email or WhatsApp. The message is written out below first, so you see exactly what NRB receives.
         </p>
       </header>
+
+      {/* The result of a pasted list stays in view: as soon as one number is added the empty state with
+          its box is replaced by the list, and the note about the numbers not recognised must not vanish with it. */}
+      {ready && quickResult && (
+        <p className="callout" role="status">
+          <Icon name="info" size={18} />
+          <span>{quickResult}</span>
+        </p>
+      )}
 
       {!ready ? (
         <p className="muted" aria-busy="true">
@@ -129,11 +138,6 @@ export default function RequestPage() {
                 Configure
               </Link>
             </div>
-            {quickResult && (
-              <p className="small muted" role="status">
-                {quickResult}
-              </p>
-            )}
           </form>
         </div>
       ) : (

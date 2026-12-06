@@ -6,7 +6,7 @@ import { brandTitle, usePageMeta } from '../lib/meta'
 export function NotFoundPage() {
   usePageMeta({ title: brandTitle('Page not found'), description: 'This page does not exist. Search the catalogue or decode a part number to find the product.' })
   return (
-    <main className="wrap page">
+    <main id="main" tabIndex={-1} className="wrap page">
       <div className="big-state stack">
         <span className="code" aria-hidden="true">
           404
@@ -34,7 +34,7 @@ export function NotFoundPage() {
 export function OfflinePage() {
   usePageMeta({ title: brandTitle('Offline'), description: 'You are offline. Pages already opened keep working.' })
   return (
-    <main className="wrap page">
+    <main id="main" tabIndex={-1} className="wrap page">
       <div className="big-state stack">
         <span className="code" aria-hidden="true">
           —

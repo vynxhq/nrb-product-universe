@@ -30,3 +30,16 @@ if (here !== drawnFor) {
   createRoot(root).render(app)
 } else if (root.hasChildNodes()) hydrateRoot(root, app)
 else createRoot(root).render(app)
+
+// Offline tolerance: the service worker keeps a copy of every page and file that was opened, so the
+// catalogue opens again without a connection. It is registered after the page has loaded, so it never
+// delays the first screen, and a browser without support simply stays online-only.
+if ('serviceWorker' in navigator) {
+  const register = () => {
+    navigator.serviceWorker.register(`${base}sw.js`, { scope: base }).catch(() => {
+      /* offline mode is a convenience: the site works without it */
+    })
+  }
+  if (document.readyState === 'complete') register()
+  else window.addEventListener('load', register, { once: true })
+}

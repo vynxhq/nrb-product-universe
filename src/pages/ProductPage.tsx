@@ -37,7 +37,7 @@ function usePageUrl(): string {
 function Missing({ id }: { id: string }) {
   usePageMeta({ title: brandTitle('Product not found'), description: 'This product is not in the catalogue.' })
   return (
-    <main className="wrap page">
+    <main id="main" tabIndex={-1} className="wrap page">
       <div className="big-state stack">
         <span className="code" aria-hidden="true">
           ?
@@ -80,7 +80,7 @@ export default function ProductPage() {
   })
 
   if (!summary) {
-    if (status === 'loading') return <main className="wrap page" aria-busy="true" />
+    if (status === 'loading') return <main id="main" tabIndex={-1} className="wrap page" aria-busy="true" />
     return <Missing id={id} />
   }
   const family = familyBySlug.get(summary.familySlug)
@@ -93,7 +93,7 @@ export default function ProductPage() {
   const quick = buildEnquiry([lineFromProduct(summary, material, qty)], EMPTY_CONTACT, url, config.brand)
 
   return (
-    <main className="wrap page stack-l fade-in">
+    <main id="main" tabIndex={-1} className="wrap page stack-l fade-in">
       <nav className="crumbs" aria-label="Breadcrumb" style={{ marginBottom: 0 }}>
         <Link to="/">Home</Link>
         <Icon name="chevron" size={14} />

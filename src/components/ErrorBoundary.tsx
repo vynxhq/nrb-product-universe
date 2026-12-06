@@ -15,7 +15,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: 
   render() {
     if (!this.state.failed) return this.props.children
     return (
-      <main className="wrap page">
+      <main id="main" tabIndex={-1} className="wrap page">
         <div className="big-state stack">
           <span className="eyebrow">Something went wrong</span>
           <h1>This page could not be displayed</h1>

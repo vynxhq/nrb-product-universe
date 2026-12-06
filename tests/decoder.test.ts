@@ -56,6 +56,15 @@ describe('decodePartNumber: tolerance', () => {
     }
   })
 
+  it('explains every segment of a number typed without its spaces and dashes', () => {
+    const r = decodePartNumber('adpt9nf16hpm')
+    expect(r.recognised).toBe(true)
+    expect(r.item?.name).toBe('Adaptor')
+    expect(r.segments.map((s) => s.raw)).toEqual(['ADPT', '9', 'NF', '16', 'HPM'])
+    expect(r.sentence).toBe(reference.sentence)
+    expect(r.sizes).toEqual([9, 16])
+  })
+
   it('reads the nipple number with its dot and its length mark', () => {
     const r = decodePartNumber('P.NIPP-6MP-L"')
     expect(r.recognised).toBe(true)

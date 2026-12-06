@@ -67,7 +67,7 @@ export default function ReviewPage() {
   }, [all])
 
   return (
-    <main className="wrap page stack-l fade-in">
+    <main id="main" tabIndex={-1} className="wrap page stack-l fade-in">
       <header className="stack" style={{ gap: 10 }}>
         <span className="eyebrow">Review mode · for NRB's validation</span>
         <h1>Where every value comes from</h1>

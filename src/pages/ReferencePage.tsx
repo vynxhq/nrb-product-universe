@@ -48,7 +48,7 @@ export default function ReferencePage() {
   const threads = useMemo(() => threadRows(), [])
 
   return (
-    <main className="wrap page stack-l fade-in">
+    <main id="main" tabIndex={-1} className="wrap page stack-l fade-in">
       <header className="stack" style={{ gap: 10 }}>
         <span className="eyebrow">Reference</span>
         <h1>Threads, sizes and codes</h1>

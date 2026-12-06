@@ -170,5 +170,6 @@ export function catalogueQuery(filters: Partial<Filters>, extra: Record<string, 
   const sp = toSearchParams({ ...EMPTY_FILTERS, ...filters })
   for (const [k, v] of Object.entries(extra)) if (v) sp.set(k, v)
   const s = sp.toString()
-  return s ? `/catalogue?${s}` : '/catalogue'
+  // the trailing slash is the page's own address: without it the host redirects before the page loads
+  return s ? `/catalogue/?${s}` : '/catalogue/'
 }

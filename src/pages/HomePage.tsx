@@ -26,7 +26,7 @@ export default function HomePage() {
   })
   const modelled = products.filter((p) => p.hasModel).length
   return (
-    <main className="page">
+    <main id="main" tabIndex={-1} className="page">
       <section className="hero">
         <div className="hero-grid-bg" aria-hidden="true" />
         <div className="wrap hero-inner">

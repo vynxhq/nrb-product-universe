@@ -47,7 +47,7 @@ export default function FindPage() {
   }
 
   return (
-    <main className="wrap page stack-l fade-in">
+    <main id="main" tabIndex={-1} className="wrap page stack-l fade-in">
       <header className="stack" style={{ gap: 10 }}>
         <span className="eyebrow">Tools</span>
         <h1>Find by dimension</h1>

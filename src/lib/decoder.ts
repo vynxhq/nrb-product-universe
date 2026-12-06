@@ -171,7 +171,14 @@ export function decodePartNumber(input: string): DecodeResult {
   if (tokens.length === 0) {
     return { input, segments: [], item: null, sizes: [], connections: [], sentence: null, recognised: false, exact: [], near: [] }
   }
-  return decodeTokens(tokens, input)
+  const result = decodeTokens(tokens, input)
+  // A number typed without its spaces or dashes (adpt9nf16hpm) is one unbroken token. When it is a product's
+  // number all the same, read it again as the catalogue writes it, so every segment is explained.
+  if (!result.item && result.exact.length) {
+    const spaced = decodeTokens(tokenize(result.exact[0]!.partNumber), input)
+    return { ...spaced, exact: result.exact }
+  }
+  return result
 }
 
 export const dashLabel = (dash: number) => `-${String(dash).padStart(2, '0')}`

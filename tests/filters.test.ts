@@ -26,9 +26,9 @@ describe('parseFilters and toSearchParams round-trip', () => {
 
   it('leaves empty values out, so a plain link stays short', () => {
     expect(toSearchParams(EMPTY_FILTERS).toString()).toBe('')
-    expect(catalogueQuery({ f: ['adaptor'] })).toBe('/catalogue?f=adaptor')
-    expect(catalogueQuery({})).toBe('/catalogue')
-    expect(catalogueQuery({ s: [4] }, { q: 'NPT', u: undefined })).toBe('/catalogue?s=4&q=NPT')
+    expect(catalogueQuery({ f: ['adaptor'] })).toBe('/catalogue/?f=adaptor')
+    expect(catalogueQuery({})).toBe('/catalogue/')
+    expect(catalogueQuery({ s: [4] }, { q: 'NPT', u: undefined })).toBe('/catalogue/?s=4&q=NPT')
   })
 })
 

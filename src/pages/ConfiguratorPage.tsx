@@ -71,7 +71,8 @@ export default function ConfiguratorPage() {
     put('b', next.b)
     put('m', next.m)
     put('q', next.q !== 1 ? next.q : '')
-    put('custom', next.custom)
+    // the switch is written as 1, which is the only value read(page) recognises
+    put('custom', next.custom ? '1' : '')
     put('pn', next.pn)
     setParams(sp, { replace, preventScrollReset: true })
   }
@@ -93,7 +94,7 @@ export default function ConfiguratorPage() {
   )
 
   return (
-    <main className="wrap page stack-l fade-in">
+    <main id="main" tabIndex={-1} className="wrap page stack-l fade-in">
       <header className="stack" style={{ gap: 10 }}>
         <span className="eyebrow">Configure</span>
         <h1>Configurator</h1>
@@ -104,7 +105,8 @@ export default function ConfiguratorPage() {
 
       <div className="config-grid">
         <div className="stack">
-          {s.custom && family ? (
+          {/* the free form opens with or without a family: a link from the decoder or the catalogue carries no family */}
+          {s.custom ? (
             <CustomRequest s={s} kind={kind} onBack={() => upd({ custom: false })} />
           ) : (
             <div className="steps">
@@ -207,7 +209,7 @@ export default function ConfiguratorPage() {
           )}
         </div>
 
-        <aside className="stack" style={{ position: 'sticky', top: 'calc(var(--header-h) + 12px)' }}>
+        <aside className="stack config-aside">
           {preview && (
             <Stage summary={preview} product={previewData.product} unit={unit} compact />
           )}

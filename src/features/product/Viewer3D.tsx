@@ -222,40 +222,43 @@ export default function Viewer3D({ url, finish, xray, explode, lifeSize, onReady
 
   useEffect(() => () => useGLTF.clear(src), [src])
 
+  const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const step = 0.18
+    if (e.key === 'ArrowLeft') setTurn((t) => ({ x: t.x - step, y: t.y, step: t.step + 1 }))
+    else if (e.key === 'ArrowRight') setTurn((t) => ({ x: t.x + step, y: t.y, step: t.step + 1 }))
+    else if (e.key === 'ArrowUp') setTurn((t) => ({ x: t.x, y: t.y - step, step: t.step + 1 }))
+    else if (e.key === 'ArrowDown') setTurn((t) => ({ x: t.x, y: t.y + step, step: t.step + 1 }))
+    else return
+    // the arrows turn the part here, so they must not scroll the page as well
+    e.preventDefault()
+  }
+
   return (
-    <Canvas
-      frameloop="demand"
-      dpr={[1, 1.75]}
-      camera={{ fov: 32, near: 1, far: 60000, position: [0, 0, 200] }}
-      gl={{ antialias: true, alpha: true, powerPreference: 'high-performance', localClippingEnabled: true }}
-      onCreated={({ gl }) => {
-        gl.setClearColor(0x000000, 0)
-        onReady()
-      }}
-      role="img"
-      aria-label={label}
-      onKeyDown={(e) => {
-        const step = 0.18
-        if (e.key === 'ArrowLeft') setTurn((t) => ({ x: t.x - step, y: t.y, step: t.step + 1 }))
-        else if (e.key === 'ArrowRight') setTurn((t) => ({ x: t.x + step, y: t.y, step: t.step + 1 }))
-        else if (e.key === 'ArrowUp') setTurn((t) => ({ x: t.x, y: t.y - step, step: t.step + 1 }))
-        else if (e.key === 'ArrowDown') setTurn((t) => ({ x: t.x, y: t.y + step, step: t.step + 1 }))
-        else return
-        e.preventDefault()
-      }}
-      tabIndex={0}
-    >
-      <ambientLight intensity={0.55} />
-      <directionalLight position={[60, 120, 160]} intensity={1.6} />
-      <Environment resolution={256} frames={1}>
-        <Lightformer form="rect" intensity={3.2} position={[0, 90, 60]} scale={[200, 60, 1]} target={[0, 0, 0]} />
-        <Lightformer form="rect" intensity={1.4} position={[-120, 20, 40]} rotation-y={Math.PI / 2} scale={[160, 120, 1]} target={[0, 0, 0]} />
-        <Lightformer form="rect" intensity={1.1} position={[120, 10, 40]} rotation-y={-Math.PI / 2} scale={[160, 120, 1]} target={[0, 0, 0]} />
-        <Lightformer form="ring" intensity={1.6} position={[0, 40, -140]} scale={140} target={[0, 0, 0]} />
-      </Environment>
-      <Rig url={src} finish={finish} xray={xray} explode={explode} lifeSize={lifeSize} turn={turn} />
-      <OrbitControls makeDefault enablePan={false} enableDamping={false} rotateSpeed={0.9} zoomSpeed={0.7} />
-    </Canvas>
+    // The focusable element is this wrapper: the 3D library does not pass tabIndex on to its canvas,
+    // so without it the view could not be reached by keyboard and the arrow keys did nothing.
+    <div className="viewer" tabIndex={0} role="img" aria-label={label} onKeyDown={onKeyDown}>
+      <Canvas
+        frameloop="demand"
+        dpr={[1, 1.75]}
+        camera={{ fov: 32, near: 1, far: 60000, position: [0, 0, 200] }}
+        gl={{ antialias: true, alpha: true, powerPreference: 'high-performance', localClippingEnabled: true }}
+        onCreated={({ gl }) => {
+          gl.setClearColor(0x000000, 0)
+          onReady()
+        }}
+      >
+        <ambientLight intensity={0.55} />
+        <directionalLight position={[60, 120, 160]} intensity={1.6} />
+        <Environment resolution={256} frames={1}>
+          <Lightformer form="rect" intensity={3.2} position={[0, 90, 60]} scale={[200, 60, 1]} target={[0, 0, 0]} />
+          <Lightformer form="rect" intensity={1.4} position={[-120, 20, 40]} rotation-y={Math.PI / 2} scale={[160, 120, 1]} target={[0, 0, 0]} />
+          <Lightformer form="rect" intensity={1.1} position={[120, 10, 40]} rotation-y={-Math.PI / 2} scale={[160, 120, 1]} target={[0, 0, 0]} />
+          <Lightformer form="ring" intensity={1.6} position={[0, 40, -140]} scale={140} target={[0, 0, 0]} />
+        </Environment>
+        <Rig url={src} finish={finish} xray={xray} explode={explode} lifeSize={lifeSize} turn={turn} />
+        <OrbitControls makeDefault enablePan={false} enableDamping={false} rotateSpeed={0.9} zoomSpeed={0.7} />
+      </Canvas>
+    </div>
   )
 }
 

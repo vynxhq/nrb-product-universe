@@ -35,7 +35,7 @@ export default function DecoderPage() {
   }
 
   return (
-    <main className="wrap page stack-l fade-in">
+    <main id="main" tabIndex={-1} className="wrap page stack-l fade-in">
       <header className="stack" style={{ gap: 10, maxWidth: 720 }}>
         <span className="eyebrow">Tools</span>
         <h1>Decode a part number</h1>
