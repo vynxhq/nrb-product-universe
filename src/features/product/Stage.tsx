@@ -58,8 +58,10 @@ export function Stage({ summary, product, unit, compact }: StageProps) {
   const art = useRef<HTMLDivElement>(null)
   const [finish, setFinish] = useState<'steel' | 'brass'>('steel')
   const [xray, setXray] = useState(false)
+  const [explode, setExplode] = useState(false)
   const [life, setLife] = useState(false)
-  const [resetKey, setResetKey] = useState(0)
+  // every new view (Reset, life size, exploded) is a fresh model, so the camera and the turns start again
+  const [view, setView] = useState(0)
   const [ready, setReady] = useState(false)
   const [failed, setFailed] = useState(false)
   const [limits, setLimits] = useState<{ saveData: boolean; webgl: boolean }>({ saveData: false, webgl: true })
@@ -79,9 +81,19 @@ export function Stage({ summary, product, unit, compact }: StageProps) {
   const drawing = useMemo(() => drawingOf(summary, product), [summary, product])
   const hasOutline = Boolean(drawing.outline)
 
+  const newView = () => {
+    setReady(false)
+    setView((v) => v + 1)
+  }
+  // life size shows the part whole, so an exploded view is closed first
   const toggleLife = () => {
     setLife((v) => !v)
-    setResetKey((k) => k + 1)
+    setExplode(false)
+    newView()
+  }
+  const toggleExplode = () => {
+    setExplode((v) => !v)
+    newView()
   }
 
   // Augmented reality on Android through Scene Viewer; needs the public HTTPS address of the model.
@@ -104,11 +116,12 @@ export function Stage({ summary, product, unit, compact }: StageProps) {
             <ViewerBoundary onFail={() => setFailed(true)}>
               <Suspense fallback={<span className="visually-hidden">Loading the 3D model</span>}>
                 <Viewer3D
+                  key={view}
                   url={glb}
                   finish={finish}
                   xray={xray}
+                  explode={explode}
                   lifeSize={life}
-                  resetKey={resetKey}
                   label={`3D view of ${summary.partNumber}`}
                   onReady={() => {
                     setReady(true)
@@ -122,6 +135,7 @@ export function Stage({ summary, product, unit, compact }: StageProps) {
         <div className="stage-tag">
           <span className="badge">{hasOutline ? (ready ? 'Interactive 3D' : 'Dimensioned drawing') : 'Schematic, not to scale'}</span>
           {life && <span className="badge badge-accent">Life size</span>}
+          {explode && show3D && <span className="badge badge-accent">Exploded</span>}
         </div>
         {hint && (
           <span className="stage-hint" data-hidden={ready}>
@@ -147,8 +161,11 @@ export function Stage({ summary, product, unit, compact }: StageProps) {
                 <button type="button" aria-pressed={xray} onClick={() => setXray((v) => !v)}>
                   X-ray
                 </button>
+                <button type="button" aria-pressed={explode} onClick={toggleExplode} disabled={life}>
+                  Explode
+                </button>
               </div>
-              <button type="button" className="btn btn-sm" onClick={() => setResetKey((k) => k + 1)}>
+              <button type="button" className="btn btn-sm" onClick={newView}>
                 <Icon name="reset" size={16} /> Reset
               </button>
             </>

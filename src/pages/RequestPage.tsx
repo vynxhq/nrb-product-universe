@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router'
 import config from '../../site.config'
 import { Icon } from '../components/Icons'
 import { QrImage, Share } from '../components/Share'
-import { copyText } from '../lib/hooks'
+import { copyText, useHydrated } from '../lib/hooks'
 import { buildEnquiry, decodeLines, encodeLines, EMPTY_CONTACT, lineFromProduct, mailtoUrl, whatsappUrl, type ContactFields, type RequestLine } from '../lib/enquiry'
 import { byId } from '../lib/products'
 import { decodePartNumber } from '../lib/decoder'
@@ -16,7 +16,6 @@ export default function RequestPage() {
   const [params, setParams] = useSearchParams()
   const store = useRequest()
   const { lines, update, remove, clear } = store
-  const [ready, setReady] = useState(false)
   const [contact, setContact] = useState<ContactFields>(EMPTY_CONTACT)
   const [copied, setCopied] = useState(false)
   const [quick, setQuick] = useState('')
@@ -25,9 +24,11 @@ export default function RequestPage() {
 
   usePageMeta({ title: brandTitle('Request list'), description: 'Review the lines, add your details, and send the request to NRB by email or WhatsApp. Download it as a PDF or continue on your phone with a QR code.' })
 
-  // The list lives on the device. It is read after the first paint so the page matches its pre-rendered copy.
+  // The list lives on the device and the page is pre-rendered without it: the list is shown once the page has hydrated.
+  const ready = useHydrated()
+  // A shared link (?l=) or a product page's "ask NRB" link (?add=) changes the list right after hydration.
   useEffect(() => {
-    setReady(true)
+    if (!ready) return
     const imported = decodeLines(params.get('l'), byId)
     if (imported.length) {
       useRequest.getState().replace(imported)
@@ -38,18 +39,22 @@ export default function RequestPage() {
     const addId = params.get('add')
     if (addId) {
       const p = byId(addId)
-      if (p) useRequest.getState().add(lineFromProduct(p))
+      // written as a replacement so running twice gives the same list
+      if (p) {
+        const current = useRequest.getState().lines
+        useRequest.getState().replace([...current, lineFromProduct(p)])
+      }
       const sp = new URLSearchParams(params)
       sp.delete('add')
       setParams(sp, { replace: true })
     }
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [ready]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const shareUrl = useMemo(() => {
     if (!ready) return ''
     const base = import.meta.env.BASE_URL.replace(/\/$/, '')
     return `${window.location.origin}${base}/request/?l=${encodeLines(lines)}`
-  }, [ready, lines]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [ready, lines])
 
   const source = ready ? `${window.location.origin}${import.meta.env.BASE_URL.replace(/\/$/, '')}/request/` : ''
   const links = [...new Set(lines.filter((l) => l.productId).map((l) => `${source.replace(/\/request\/$/, '')}/products/${l.productId}/`))]

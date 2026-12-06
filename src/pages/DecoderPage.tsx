@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { Icon } from '../components/Icons'
 import { ProductArt } from '../components/FamilyArt'
@@ -6,6 +6,7 @@ import { CONNECTION_CODES, GLOSSARY, ITEM_CODES, SIZE_CODES } from '../lib/legen
 import { decodePartNumber, dashLabel } from '../lib/decoder'
 import { brandTitle, usePageMeta } from '../lib/meta'
 import { displaySize } from '../lib/products'
+import { useHydrated } from '../lib/hooks'
 import { usePrefs } from '../lib/prefs'
 import { formatPressure } from '../lib/units'
 import { AddButton } from '../features/enquiry/AddToRequest'
@@ -16,14 +17,17 @@ export default function DecoderPage() {
   const [params, setParams] = useSearchParams()
   const { unit } = usePrefs()
   // starts empty so the first render matches the pre-rendered page; the link's number is applied right after
-  const [value, setValue] = useState('')
+  const hydrated = useHydrated()
+  const linked = hydrated ? (params.get('q') ?? '') : ''
+  // what was typed last. It stands while the address bar still shows the search it was typed against.
+  const [typed, setTyped] = useState<{ applied: string; value: string } | null>(null)
+  const value = typed && typed.applied === linked ? typed.value : linked
   const result = useMemo(() => decodePartNumber(value), [value])
-  useEffect(() => setValue(params.get('q') ?? ''), [params]) // eslint-disable-line react-hooks/exhaustive-deps
 
   usePageMeta({ title: brandTitle('Part-number decoder'), description: 'Type an NRB part number and read each code: item, size, connection and thread. Then open the product or send it to NRB.' })
 
   const set = (v: string) => {
-    setValue(v)
+    setTyped({ applied: linked, value: v })
     const sp = new URLSearchParams(params)
     if (v.trim()) sp.set('q', v.trim())
     else sp.delete('q')

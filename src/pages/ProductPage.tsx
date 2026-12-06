@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
 import config from '../../site.config'
 import { Icon } from '../components/Icons'
@@ -6,6 +6,7 @@ import { Share } from '../components/Share'
 import { copyFor } from '../content/families'
 import { brandTitle, usePageMeta } from '../lib/meta'
 import { buildEnquiry, EMPTY_CONTACT, lineFromProduct, mailtoUrl, whatsappUrl } from '../lib/enquiry'
+import { useHydrated } from '../lib/hooks'
 import { compatibility, byId, dimIn, familyBySlug, outlineFromSummary, products } from '../lib/products'
 import { useProduct } from '../lib/productData'
 import { usePrefs } from '../lib/prefs'
@@ -24,14 +25,13 @@ const LETTERS: { key: 'F' | 'L' | 'OD' | 'ID'; name: string; what: string }[] = 
   { key: 'ID', name: 'Inside diameter', what: 'ID' },
 ]
 
+/** The public address of the current page. Known only once the page has hydrated: the pre-rendered HTML has none. */
 function usePageUrl(): string {
   const { pathname } = useLocation()
-  const [url, setUrl] = useState('')
-  useEffect(() => {
-    const base = import.meta.env.BASE_URL.replace(/\/$/, '')
-    setUrl(`${window.location.origin}${base}${pathname.replace(/\/$/, '/')}/`)
-  }, [pathname])
-  return url
+  const hydrated = useHydrated()
+  if (!hydrated) return ''
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '')
+  return `${window.location.origin}${base}${pathname.replace(/\/$/, '')}/`
 }
 
 function Missing({ id }: { id: string }) {
@@ -69,6 +69,7 @@ export default function ProductPage() {
   const [material, setMaterial] = useState('')
   const [qty, setQty] = useState(1)
   const [lifeDrawing, setLifeDrawing] = useState(false)
+  const [dimsOn, setDimsOn] = useState(true)
   const url = usePageUrl()
 
   usePageMeta({
@@ -135,6 +136,9 @@ export default function ProductPage() {
                 Dimensioned drawing
               </h2>
               <div className="grow" />
+              <button type="button" className="btn btn-sm" aria-pressed={dimsOn} onClick={() => setDimsOn((v) => !v)} disabled={!summary.hasModel}>
+                {dimsOn ? 'Dimensions on' : 'Dimensions off'}
+              </button>
               <button type="button" className="btn btn-sm" aria-pressed={lifeDrawing} onClick={() => setLifeDrawing((v) => !v)} disabled={!summary.hasModel}>
                 {lifeDrawing ? 'Fit to page' : 'Life size'}
               </button>
@@ -145,7 +149,7 @@ export default function ProductPage() {
                 : 'Schematic: it shows the form of the part, not its size. The dimensions are in the specification below.'}
             </p>
             <div className={lifeDrawing ? 'drawing-life' : 'drawing-fit'} style={summary.hasModel ? undefined : { maxWidth: 420, marginInline: 'auto' }}>
-              <PartDrawing product={p ?? { outline: outlineFromSummary(summary), familySlug: summary.familySlug, dimensions: summary.dims, ends: summary.ends, partNumber: summary.partNumber }} unit={unit} detailed lifeSize={lifeDrawing} />
+              <PartDrawing product={p ?? { outline: outlineFromSummary(summary), familySlug: summary.familySlug, dimensions: summary.dims, ends: summary.ends, partNumber: summary.partNumber }} unit={unit} detailed={dimsOn} lifeSize={lifeDrawing} />
             </div>
             {lifeDrawing && summary.hasModel && <p className="small muted">Shown at exact size on a screen with true units: {dimIn(summary, 'L')} inches across. Scroll sideways if it is wider than the screen.</p>}
           </section>

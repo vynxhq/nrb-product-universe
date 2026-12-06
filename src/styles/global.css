@@ -497,7 +497,9 @@ canvas {
   line-height: 1.2;
   text-decoration: none;
   cursor: pointer;
-  white-space: nowrap;
+  /* a long label wraps instead of pushing the page wide on a phone */
+  white-space: normal;
+  text-align: center;
   transition: transform var(--t) var(--ease), background var(--t) var(--ease), border-color var(--t) var(--ease), filter var(--t) var(--ease);
 }
 
@@ -1603,7 +1605,7 @@ textarea.input:focus {
 .opt-grid {
   display: grid;
   gap: 8px;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
 }
 
 .opt-grid .opt {

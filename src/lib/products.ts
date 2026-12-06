@@ -59,7 +59,8 @@ function fromRow(r: RawRow): Summary {
     family: FAMILY_NAME[r[2]] ?? r[2],
     familySlug: r[2],
     size: r[3],
-    dashSize: r[4],
+    // the data file holds the nominal size in inches; the site works with the dash number (1/4" is 4)
+    dashSize: r[4] === null ? null : dashOf(r[4]),
     psi: r[5],
     bar: r[6],
     threadOrType: r[7],
@@ -141,10 +142,10 @@ const withFamily = (slug: string) => products.filter((p) => p.familySlug === slu
 export function componentsAt(dash: number, series: '6K' | '20K') {
   const thread = series === '6K' ? 'UNF' : 'BSPP'
   return {
-    nut: withFamily('jic-nut').find((p) => dashOf(p.dashSize ?? 0) === dash && (p.threadOrType ?? '').includes(thread)),
-    insert: withFamily('jic-insert').find((p) => dashOf(p.dashSize ?? 0) === dash && (p.threadOrType ?? '').includes(thread)),
-    ferrule: withFamily('ferrule-collar').find((p) => dashOf(p.dashSize ?? 0) === dash && p.threadOrType === (series === '6K' ? 'Smooth Bore' : 'Grooved')),
-    tubeEnd: withFamily('steel-tube-end').find((p) => dashOf(p.dashSize ?? 0) === dash),
+    nut: withFamily('jic-nut').find((p) => p.dashSize === dash && (p.threadOrType ?? '').includes(thread)),
+    insert: withFamily('jic-insert').find((p) => p.dashSize === dash && (p.threadOrType ?? '').includes(thread)),
+    ferrule: withFamily('ferrule-collar').find((p) => p.dashSize === dash && p.threadOrType === (series === '6K' ? 'Smooth Bore' : 'Grooved')),
+    tubeEnd: withFamily('steel-tube-end').find((p) => p.dashSize === dash),
   }
 }
 
@@ -160,7 +161,7 @@ export function compatibility(p: Summary): Compatibility {
   }
   if (p.dashSize !== null) {
     const series = seriesOf(p)
-    const c = componentsAt(dashOf(p.dashSize), series)
+    const c = componentsAt(p.dashSize, series)
     const roles: [string, Summary | undefined][] = [
       ['Nut', c.nut],
       ['Insert', c.insert],
@@ -197,8 +198,6 @@ export function compatibility(p: Summary): Compatibility {
   }
   return result
 }
-
-/** True when NRB's catalogue confirms at lea
 
 /** The outline from the silhouette carried in the light index, for drawing before the full record arrives. */
 export function outlineFromSummary(p: Summary): Outline | null {

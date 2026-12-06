@@ -83,7 +83,7 @@ export default function FamilyPage() {
       </header>
 
       <section className="card card-pad stats-grid" aria-label="What this family covers">
-        <Stat k="Sizes" v={sizes.length ? sizes.map((s) => inchTextOfDash(Number(s))).join(' · ') : endSizes.map((s) => `${inchTextOfDash(Math.round(Number(s) * 16))}`).join(' · ')} />
+        <Stat k="Sizes" v={sizes.length ? sizes.map((s) => inchTextOfDash(s)).join(' · ') : endSizes.map((s) => `${inchTextOfDash(Math.round(Number(s) * 16))}`).join(' · ')} />
         <Stat k="Thread or type" v={threads.length ? threads.map((t) => THREAD_DESCRIPTIONS[t] ?? t).join(' · ') : family.description} />
         <Stat k="Working pressure" v={pressures.map((p) => `up to ${Number(p) / 1000}K psi`).join(' · ')} />
         <Stat k="Materials" v={materials.join(' · ')} />

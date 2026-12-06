@@ -8,20 +8,21 @@ export interface PageMeta {
 
 /** Sets the document title and description after a client-side navigation. Pre-rendered pages already carry them. */
 export function usePageMeta(meta: PageMeta) {
+  const { title, description } = meta
   useEffect(() => {
-    applyMeta(meta)
-  }, [meta.title, meta.description])
+    applyMeta(title, description)
+  }, [title, description])
 }
 
-export function applyMeta(meta: PageMeta) {
-  document.title = meta.title
+export function applyMeta(title: string, description: string) {
+  document.title = title
   let el = document.querySelector<HTMLMetaElement>('meta[name="description"]')
   if (!el) {
     el = document.createElement('meta')
     el.setAttribute('name', 'description')
     document.head.appendChild(el)
   }
-  el.setAttribute('content', meta.description)
+  el.setAttribute('content', description)
 }
 
 export const brandTitle = (page: string) => `${page} · ${config.brand}`

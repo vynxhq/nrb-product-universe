@@ -9,6 +9,7 @@
   },
   "scripts": {
     "prepare:data": "node scripts/prepare-data.ts",
+    "sync:data": "node scripts/sync-data.mjs",
     "dev": "npm run prepare:data && vite",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",

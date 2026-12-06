@@ -23,7 +23,7 @@ const config = {
    * Change this one value if the repository is named differently, or set it to '/'
    * when the site moves to a domain root. Every asset and link follows it.
    */
-  basePath: '/nrb-webapp/',
+  basePath: '/nrb-product-universe/',
 
   /** NEEDS DECISION: origin the site will be served from. Used for absolute links in PDFs. */
   siteOrigin: 'https://vynxhq.github.io',

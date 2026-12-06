@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { Dialog } from '../components/Dialog'
 import { Icon } from '../components/Icons'
@@ -22,6 +22,7 @@ import {
   type Filters,
   type SortKey,
 } from '../lib/filters'
+import { useHydrated } from '../lib/hooks'
 import { brandTitle, usePageMeta } from '../lib/meta'
 
 const FACETS: { key: Exclude<FacetKey, 'd'>; label: string }[] = [
@@ -99,15 +100,16 @@ function ActiveFilters({ filters, onRemove, onClear }: { filters: Filters; onRem
 export default function CataloguePage() {
   const [params, setParams] = useSearchParams()
   const { unit, review } = usePrefs()
-  const [ready, setReady] = useState(false)
   // the pre-rendered page is the unfiltered catalogue; a shared filter link is applied right after hydration
+  const ready = useHydrated()
   const filters = useMemo(() => (ready ? parseFilters(params) : EMPTY_FILTERS), [ready, params])
-  useEffect(() => setReady(true), [])
-  const query = (params.get('q') ?? '').trim()
+  const query = ready ? (params.get('q') ?? '').trim() : ''
   const sort = (SORTS.some((s) => s.key === params.get('sort')) ? params.get('sort') : 'family') as SortKey
-  const [search, setSearch] = useState(query)
   const [sheet, setSheet] = useState(false)
-  useEffect(() => setSearch(query), [query])
+  // what is typed in the box: until it differs from the applied search, the address bar is the source
+  const [edit, setEdit] = useState<{ applied: string; typed: string } | null>(null)
+  const search = edit && edit.applied === query ? edit.typed : query
+  const setSearch = (typed: string) => setEdit({ applied: query, typed })
 
   usePageMeta({
     title: brandTitle('Catalogue'),

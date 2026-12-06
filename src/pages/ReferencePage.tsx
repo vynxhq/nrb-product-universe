@@ -45,7 +45,7 @@ export default function ReferencePage() {
   const { unit, review } = usePrefs()
   const [tool, setTool] = useState('threads')
   usePageMeta({ title: brandTitle('Reference: thread chart, dash sizes, glossary'), description: 'The thread series used across the range, the dash-size guide in inches and millimetres, NRB size codes and a glossary of every code in a part number.' })
-  const threads = useMemo(threadRows, [])
+  const threads = useMemo(() => threadRows(), [])
 
   return (
     <main className="wrap page stack-l fade-in">

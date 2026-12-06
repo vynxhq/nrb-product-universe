@@ -7,7 +7,7 @@ import { chromium } from '@playwright/test'
 import { mkdirSync } from 'node:fs'
 import path from 'node:path'
 
-const base = process.env.NRB_BASE ?? 'http://localhost:4173/nrb-webapp/'
+const base = process.env.NRB_BASE ?? 'http://localhost:4173/nrb-product-universe/'
 const out = path.resolve('reports/shots')
 mkdirSync(out, { recursive: true })
 

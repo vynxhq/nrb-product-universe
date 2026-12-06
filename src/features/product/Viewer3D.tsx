@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useRef } from 'react'
-import { Canvas, useThree } from '@react-three/fiber'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Environment, Lightformer, OrbitControls, useGLTF } from '@react-three/drei'
-import { Box3, DoubleSide, Group, Mesh, MeshStandardMaterial, Vector3 } from 'three'
+import { Box3, DoubleSide, Group, Mesh, MeshStandardMaterial, Plane, Vector3 } from 'three'
 import { withBase } from '../../lib/base'
 
 export type Finish = 'steel' | 'brass'
@@ -16,64 +16,160 @@ const FINISH: Record<Finish, { color: string; roughness: number; metalness: numb
 /** Millimetres on screen per CSS pixel when the part is shown at life size: 96 px to the inch. */
 export const PX_PER_MM = 96 / 25.4
 
+/** Most slabs an exploded view is cut into: body and up to two noses or thread stubs. */
+const MAX_CUTS = 2
+
+function makeMaterial(finish: Finish, xray: boolean, clips?: Plane[]): MeshStandardMaterial {
+  const m = FINISH[finish]
+  const mat = new MeshStandardMaterial({
+    color: m.color,
+    roughness: xray ? 0.15 : m.roughness,
+    metalness: m.metalness,
+    transparent: xray,
+    opacity: xray ? 0.55 : 1,
+    depthWrite: !xray,
+    side: DoubleSide,
+  })
+  if (clips) mat.clippingPlanes = clips
+  return mat
+}
+
+/**
+ * Positions along the part's axis where its diameter steps: the shoulders between the hex body, the noses
+ * and the thread stubs. An exploded view pulls the part apart at these. Model units.
+ */
+function sectionCuts(root: Group, axis: number): { min: number; cuts: number[]; length: number } {
+  root.updateMatrixWorld(true)
+  const box = new Box3().setFromObject(root)
+  const min = box.min.getComponent(axis)
+  const length = box.max.getComponent(axis) - min
+  const bins = 96
+  const radius = new Float32Array(bins)
+  const v = new Vector3()
+  root.traverse((object) => {
+    if (!(object as Mesh).isMesh) return
+    const positions = (object as Mesh).geometry.getAttribute('position')
+    for (let i = 0; i < positions.count; i++) {
+      v.fromBufferAttribute(positions, i).applyMatrix4(object.matrixWorld)
+      const bin = Math.min(bins - 1, Math.max(0, Math.floor(((v.getComponent(axis) - min) / length) * bins)))
+      const r = Math.hypot(v.getComponent((axis + 1) % 3), v.getComponent((axis + 2) % 3))
+      if (r > radius[bin]!) radius[bin] = r
+    }
+  })
+  const widest = Math.max(...radius)
+  const look = 4
+  const level = (from: number, to: number) => {
+    let sum = 0
+    let n = 0
+    for (let i = Math.max(0, from); i < Math.min(bins, to); i++) {
+      if (radius[i]! > 0) {
+        sum += radius[i]!
+        n++
+      }
+    }
+    return n ? sum / n : 0
+  }
+  const jumps: { at: number; size: number }[] = []
+  for (let i = look; i <= bins - look; i++) {
+    const before = level(i - look, i)
+    const after = level(i, i + look)
+    if (before > 0 && after > 0) jumps.push({ at: i, size: Math.abs(before - after) / widest })
+  }
+  // keep the largest steps, never two close together, never too near an end
+  const chosen: number[] = []
+  for (const j of jumps.sort((a, b) => b.size - a.size)) {
+    if (j.size < 0.1) break
+    if (j.at < 7 || j.at > bins - 7) continue
+    if (chosen.some((c) => Math.abs(c - j.at) < 8)) continue
+    chosen.push(j.at)
+    if (chosen.length === MAX_CUTS) break
+  }
+  chosen.sort((a, b) => a - b)
+  return { min, cuts: chosen.map((c) => min + (c / bins) * length), length }
+}
+
 interface ModelProps {
   url: string
   finish: Finish
   xray: boolean
-  api: React.MutableRefObject<{ rotate: (dx: number, dy: number) => void } | null>
+  explode: boolean
 }
 
-function Model({ url, finish, xray, api }: ModelProps) {
-  const gltf = useGLTF(url, false)
+/**
+ * The model, drawn in one piece or pulled apart at its shoulders. The scene graph is three's, so it is
+ * built and removed in an effect; React only decides which state it is in.
+ */
+function Model({ url, finish, xray, explode }: ModelProps) {
+  const { scene } = useGLTF(url, false)
   const group = useRef<Group>(null)
+  const slabs = useRef<Group[]>([])
+  const progress = useRef(0)
   const invalidate = useThree((s) => s.invalidate)
-  const m = FINISH[finish]
+  const reduceMotion = useMemo(() => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches, [])
 
-  // The models are metres, centred, axis along X. Work in millimetres and put the longest axis across the screen.
-  const { sideways } = useMemo(() => {
-    const box = new Box3().setFromObject(gltf.scene)
-    const s = new Vector3()
-    box.getSize(s)
-    return { sideways: s.z > s.x * 1.05 }
-  }, [gltf])
+  // The models are metres, centred, axis along their longest side. Work in millimetres and put the longest axis across the screen.
+  const { axis, sideways, box, cuts } = useMemo(() => {
+    const size = new Box3().setFromObject(scene).getSize(new Vector3())
+    const longest = size.x >= size.z ? 0 : 2
+    const found = explode ? sectionCuts(scene, longest) : { min: 0, cuts: [], length: 0 }
+    return { axis: longest, sideways: size.z > size.x * 1.05, box: found, cuts: explode ? found.cuts : [] }
+  }, [scene, explode])
 
-  useEffect(() => {
-    api.current = {
-      rotate: (dx, dy) => {
-        if (!group.current) return
-        group.current.rotation.y += dx
-        group.current.rotation.x += dy
-        invalidate()
-      },
-    }
-  }, [api, invalidate])
-
-  const material = useMemo(() => new MeshStandardMaterial(), [])
-  material.color.set(m.color)
-  material.roughness = xray ? 0.15 : m.roughness
-  material.metalness = m.metalness
-  material.transparent = xray
-  material.opacity = xray ? 0.55 : 1
-  material.depthWrite = !xray
-  material.side = DoubleSide
-  material.needsUpdate = true
+  const spread = useMemo(() => (cuts.length ? box.length * (0.22 + cuts.length * 0.02) : 0), [cuts.length, box.length])
 
   useEffect(() => {
-    // the models carry no material worth keeping: one steel or brass look for the whole range
-    gltf.scene.traverse((object) => {
-      if ((object as Mesh).isMesh) (object as Mesh).material = material
+    const host = group.current
+    if (!host) return
+    const made: MeshStandardMaterial[] = []
+    const nodes: Group[] = []
+    const normal = new Vector3()
+    normal.setComponent(axis, 1)
+    const back = normal.clone().negate()
+    const edges = [box.min, ...cuts, box.min + box.length]
+    edges.slice(0, -1).forEach((a, i) => {
+      const b = edges[i + 1]!
+      const clone = scene.clone(true)
+      // each slab keeps only the part of the model between two cuts
+      const clips = cuts.length ? [new Plane(normal, -a), new Plane(back, b)] : undefined
+      const material = makeMaterial(finish, xray, clips)
+      made.push(material)
+      clone.traverse((object) => {
+        if ((object as Mesh).isMesh) (object as Mesh).material = material
+      })
+      const holder = new Group()
+      holder.add(clone)
+      host.add(holder)
+      nodes.push(holder)
     })
-  }, [gltf, material])
+    slabs.current = nodes
+    progress.current = reduceMotion || !cuts.length ? 1 : 0
+    invalidate()
+    return () => {
+      for (const node of nodes) host.remove(node)
+      for (const material of made) material.dispose()
+      slabs.current = []
+    }
+  }, [scene, axis, box, cuts, finish, xray, reduceMotion, invalidate])
+
+  useFrame((_, delta) => {
+    const nodes = slabs.current
+    if (nodes.length < 2) return
+    if (progress.current < 1) {
+      progress.current = Math.min(1, progress.current + delta * 3.2)
+      invalidate()
+    }
+    const eased = 1 - (1 - progress.current) ** 3
+    const count = nodes.length
+    nodes.forEach((node, i) => node.position.setComponent(axis, (i - (count - 1) / 2) * spread * eased))
+  })
 
   return (
-    <group ref={group} rotation={[0, sideways ? Math.PI / 2 : 0, 0]} scale={1000}>
-      <primitive object={gltf.scene} />
-    </group>
+    <group ref={group} rotation={[0, sideways ? Math.PI / 2 : 0, 0]} scale={1000} />
   )
 }
 
 /** Places the camera: far enough to frame the part, or at the exact distance that shows it at life size. */
-function CameraRig({ size, lifeSize, resetKey }: { size: { x: number; y: number; z: number }; lifeSize: boolean; resetKey: number }) {
+function CameraRig({ size, lifeSize }: { size: { x: number; y: number; z: number }; lifeSize: boolean }) {
   const camera = useThree((s) => s.camera) as { fov: number; position: Vector3; updateProjectionMatrix: () => void }
   const controls = useThree((s) => s.controls) as { target: Vector3; update: () => void; minDistance: number; maxDistance: number } | null
   const height = useThree((s) => s.size.height)
@@ -95,18 +191,13 @@ function CameraRig({ size, lifeSize, resetKey }: { size: { x: number; y: number;
     }
     camera.updateProjectionMatrix()
     if (controls) {
+      // OrbitControls is an object outside React: its limits are set in place.
+      Object.assign(controls, lifeSize ? { minDistance: 0.01, maxDistance: 1e6 } : { minDistance: half * 1.4, maxDistance: half * 14 })
       controls.target.set(0, 0, 0)
-      if (!lifeSize) {
-        controls.minDistance = half * 1.4
-        controls.maxDistance = half * 14
-      } else {
-        controls.minDistance = 0.01
-        controls.maxDistance = 1e6
-      }
       controls.update()
     }
     invalidate()
-  }, [camera, controls, size, lifeSize, resetKey, height, width, invalidate])
+  }, [camera, controls, size, lifeSize, height, width, invalidate])
   return null
 }
 
@@ -114,8 +205,8 @@ export interface Viewer3DProps {
   url: string
   finish: Finish
   xray: boolean
+  explode: boolean
   lifeSize: boolean
-  resetKey: number
   onReady: () => void
   label: string
 }
@@ -123,10 +214,12 @@ export interface Viewer3DProps {
 /**
  * The interactive model. Loaded as a separate file, only when the visitor wants it: nothing of three.js
  * is downloaded for a page that is only read. Renders on demand, so it uses no battery while still.
+ * Arrow keys turn the part in steps of a few degrees; the pointer turns it freely.
  */
-export default function Viewer3D({ url, finish, xray, lifeSize, resetKey, onReady, label }: Viewer3DProps) {
+export default function Viewer3D({ url, finish, xray, explode, lifeSize, onReady, label }: Viewer3DProps) {
   const src = withBase(url)
-  const api = useRef<{ rotate: (dx: number, dy: number) => void } | null>(null)
+  const [turn, setTurn] = useState({ x: 0, y: 0, step: 0 })
+
   useEffect(() => () => useGLTF.clear(src), [src])
 
   return (
@@ -134,7 +227,7 @@ export default function Viewer3D({ url, finish, xray, lifeSize, resetKey, onRead
       frameloop="demand"
       dpr={[1, 1.75]}
       camera={{ fov: 32, near: 1, far: 60000, position: [0, 0, 200] }}
-      gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
+      gl={{ antialias: true, alpha: true, powerPreference: 'high-performance', localClippingEnabled: true }}
       onCreated={({ gl }) => {
         gl.setClearColor(0x000000, 0)
         onReady()
@@ -143,10 +236,10 @@ export default function Viewer3D({ url, finish, xray, lifeSize, resetKey, onRead
       aria-label={label}
       onKeyDown={(e) => {
         const step = 0.18
-        if (e.key === 'ArrowLeft') api.current?.rotate(-step, 0)
-        else if (e.key === 'ArrowRight') api.current?.rotate(step, 0)
-        else if (e.key === 'ArrowUp') api.current?.rotate(0, -step)
-        else if (e.key === 'ArrowDown') api.current?.rotate(0, step)
+        if (e.key === 'ArrowLeft') setTurn((t) => ({ x: t.x - step, y: t.y, step: t.step + 1 }))
+        else if (e.key === 'ArrowRight') setTurn((t) => ({ x: t.x + step, y: t.y, step: t.step + 1 }))
+        else if (e.key === 'ArrowUp') setTurn((t) => ({ x: t.x, y: t.y - step, step: t.step + 1 }))
+        else if (e.key === 'ArrowDown') setTurn((t) => ({ x: t.x, y: t.y + step, step: t.step + 1 }))
         else return
         e.preventDefault()
       }}
@@ -160,23 +253,34 @@ export default function Viewer3D({ url, finish, xray, lifeSize, resetKey, onRead
         <Lightformer form="rect" intensity={1.1} position={[120, 10, 40]} rotation-y={-Math.PI / 2} scale={[160, 120, 1]} target={[0, 0, 0]} />
         <Lightformer form="ring" intensity={1.6} position={[0, 40, -140]} scale={140} target={[0, 0, 0]} />
       </Environment>
-      <Rig url={src} finish={finish} xray={xray} lifeSize={lifeSize} resetKey={resetKey} api={api} />
+      <Rig url={src} finish={finish} xray={xray} explode={explode} lifeSize={lifeSize} turn={turn} />
       <OrbitControls makeDefault enablePan={false} enableDamping={false} rotateSpeed={0.9} zoomSpeed={0.7} />
     </Canvas>
   )
 }
 
-function Rig(props: ModelProps & { lifeSize: boolean; resetKey: number }) {
+function Rig(props: ModelProps & { lifeSize: boolean; turn: { x: number; y: number; step: number } }) {
   return (
     <>
-      <Model url={props.url} finish={props.finish} xray={props.xray} api={props.api} />
+      <Turn turn={props.turn}>
+        <Model url={props.url} finish={props.finish} xray={props.xray} explode={props.explode} />
+      </Turn>
       <SizeProbe {...props} />
     </>
   )
 }
 
-function SizeProbe(props: ModelProps & { lifeSize: boolean; resetKey: number }) {
+/** Applies the keyboard turns around the orbit centre, on top of whatever the pointer did. The models are centred on the origin. */
+function Turn({ turn, children }: { turn: { x: number; y: number; step: number }; children: React.ReactNode }) {
+  const invalidate = useThree((s) => s.invalidate)
+  useEffect(() => invalidate(), [turn, invalidate])
+  return <group rotation={[turn.y, turn.x, 0]}>{children}</group>
+}
+
+function SizeProbe(props: ModelProps & { lifeSize: boolean }) {
   const { scene } = useGLTF(props.url, false)
   const size = useMemo(() => new Box3().setFromObject(scene).getSize(new Vector3()).multiplyScalar(1000), [scene])
-  return <CameraRig size={size} lifeSize={props.lifeSize} resetKey={props.resetKey} />
+  // an exploded view is longer than the part: the camera steps back to keep every slab in frame
+  const framed = useMemo(() => (props.explode ? { x: size.x * 1.8, y: size.y, z: size.z * 1.8 } : size), [size, props.explode])
+  return <CameraRig size={framed} lifeSize={props.lifeSize} />
 }

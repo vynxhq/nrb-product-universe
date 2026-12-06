@@ -1,16 +1,24 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
+
+const noopSubscribe = () => () => {}
+
+/**
+ * False on the pre-rendered page and during hydration, true from the first render after it.
+ * Pages that pre-render in their default state read the address bar only once this is true,
+ * so what the browser draws first always matches the HTML it was given.
+ */
+export function useHydrated(): boolean {
+  return useSyncExternalStore(noopSubscribe, () => true, () => false)
+}
 
 /** True while the viewport is narrower than 640 px: the drawing switches to its single-column layout. */
 export function useNarrow(maxWidth = 640): boolean {
-  const [narrow, setNarrow] = useState(false)
-  useEffect(() => {
+  const subscribe = (onChange: () => void) => {
     const mq = window.matchMedia(`(max-width: ${maxWidth - 0.02}px)`)
-    const update = () => setNarrow(mq.matches)
-    update()
-    mq.addEventListener('change', update)
-    return () => mq.removeEventListener('change', update)
-  }, [maxWidth])
-  return narrow
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }
+  return useSyncExternalStore(subscribe, () => window.matchMedia(`(max-width: ${maxWidth - 0.02}px)`).matches, () => false)
 }
 
 /** Runs a callback once, the first time the visitor shows intent (pointer, touch, scroll, key) in the page area. */
@@ -47,7 +55,7 @@ function fallbackCopy(text: string): boolean {
   area.style.opacity = '0'
   document.body.appendChild(area)
   area.select()
-  let ok = false
+  let ok: boolean
   try {
     ok = document.execCommand('copy')
   } catch {

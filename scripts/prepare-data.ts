@@ -14,7 +14,15 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const sourceDir = path.resolve(projectRoot, '..', 'webapp-data')
+/**
+ * Where the pipeline's output is read from. In order: NRB_DATA_DIR if set; the folder the pipeline writes to,
+ * next to the project (03 Output Files/webapp-data); the copy kept inside the repository, which is what
+ * a build on GitHub Actions uses. Run `npm run sync:data` after the pipeline has written new files.
+ */
+const sibling = path.resolve(projectRoot, '..', 'webapp-data')
+const inRepo = path.join(projectRoot, 'webapp-data')
+const sourceDir =
+  process.env.NRB_DATA_DIR ?? (existsSync(path.join(sibling, 'products.json')) ? sibling : existsSync(path.join(inRepo, 'products.json')) ? inRepo : fail('no webapp-data folder found'))
 const publicDir = path.join(projectRoot, 'public')
 const generatedDir = path.join(projectRoot, 'src', 'data', 'generated')
 
@@ -381,5 +389,6 @@ const fonts: [string, string][] = [
 ]
 for (const [from, to] of fonts) copyFileSync(path.join(projectRoot, 'node_modules', from), path.join(fontsDir, to))
 
+console.log(`prepare-data: read ${sourceDir}`)
 console.log(`prepare-data: ${raw.products.length} products, ${raw.families.length} families, ${index.filter((e) => e[12] === 1).length} outlines written.`)
 for (const w of warnings) console.warn(`  known data issue, flagged in review mode: ${w}`)

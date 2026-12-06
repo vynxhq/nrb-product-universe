@@ -2,10 +2,11 @@
  * Visitor preferences: unit, theme and review mode.
  * Theme defaults to dark. The unit and the theme are remembered on the device and can travel in the link (?u=mm, ?theme=light).
  */
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { useLocation, useSearchParams } from 'react-router'
 import config from '../../site.config'
 import type { Unit } from './types'
+import { useHydrated } from './hooks'
 
 export type Theme = 'dark' | 'light'
 
@@ -41,62 +42,70 @@ function writeStored(key: string, value: string) {
   }
 }
 
+function readSession(key: string): string | null {
+  try {
+    return window.sessionStorage.getItem(key)
+  } catch {
+    return null
+  }
+}
+
+function writeSession(key: string, value: string | null) {
+  try {
+    if (value) window.sessionStorage.setItem(key, value)
+    else window.sessionStorage.removeItem(key)
+  } catch {
+    /* nothing to remember */
+  }
+}
+
+/** Another tab changing a preference updates this one too. */
+function subscribePrefs(onChange: () => void) {
+  window.addEventListener('storage', onChange)
+  return () => window.removeEventListener('storage', onChange)
+}
+
 export function applyTheme(theme: Theme) {
   document.documentElement.dataset.theme = theme
   document.documentElement.style.colorScheme = theme
 }
 
 export function PrefsProvider({ children }: { children: ReactNode }) {
-  const [unit, setUnitState] = useState<Unit>(config.defaultUnit)
-  const [theme, setThemeState] = useState<Theme>(config.defaultTheme)
-  const [review, setReviewState] = useState(false)
+  // What the visitor chose in this tab. Until then the link, then the stored choice, then the default decides.
+  const [unitChoice, setUnitChoice] = useState<Unit | null>(null)
+  const [themeChoice, setThemeChoice] = useState<Theme | null>(null)
+  const [reviewChoice, setReviewChoice] = useState<boolean | null>(null)
   const [params, setParams] = useSearchParams()
   const location = useLocation()
+  // The pre-rendered HTML is always inches, the default theme and public mode. The device's own
+  // settings apply from the first render after hydration, never during it.
+  const storedUnit = useSyncExternalStore(subscribePrefs, () => readStored(UNIT_KEY), () => null)
+  const storedTheme = useSyncExternalStore(subscribePrefs, () => readStored(THEME_KEY), () => null)
+  const storedReview = useSyncExternalStore(subscribePrefs, () => readSession(REVIEW_KEY) === '1', () => false)
+  // Values written in the address bar are read only once the page has hydrated.
+  const hydrated = useHydrated()
+  const linkUnit = hydrated ? params.get('u') : null
+  const linkTheme = hydrated ? params.get('theme') : null
 
-  // The pre-rendered HTML is always public mode, inches, theme by script. Preferences are applied after hydration.
+  const unit = unitChoice ?? (linkUnit === 'mm' || linkUnit === 'in' ? linkUnit : storedUnit === 'mm' || storedUnit === 'in' ? storedUnit : config.defaultUnit)
+  const theme = themeChoice ?? (linkTheme === 'light' || linkTheme === 'dark' ? linkTheme : storedTheme === 'light' || storedTheme === 'dark' ? storedTheme : config.defaultTheme)
+  const review = reviewChoice ?? ((hydrated && params.get('review') === '1') || storedReview)
+
+  useEffect(() => applyTheme(theme), [theme])
   useEffect(() => {
-    const fromLink = params.get('u')
-    const stored = readStored(UNIT_KEY)
-    const next = fromLink === 'mm' || fromLink === 'in' ? fromLink : stored === 'mm' || stored === 'in' ? stored : config.defaultUnit
-    if (next !== unit) setUnitState(next)
-    const themeLink = params.get('theme')
-    const themeStored = readStored(THEME_KEY)
-    const nextTheme = themeLink === 'light' || themeLink === 'dark' ? themeLink : themeStored === 'light' || themeStored === 'dark' ? themeStored : config.defaultTheme
-    if (nextTheme !== theme) setThemeState(nextTheme)
-    applyTheme(nextTheme)
-    if (params.get('review') === '1') {
-      try {
-        window.sessionStorage.setItem(REVIEW_KEY, '1')
-      } catch {
-        /* review mode then lasts for the page only */
-      }
-      setReviewState(true)
-    } else {
-      let remembered = false
-      try {
-        remembered = window.sessionStorage.getItem(REVIEW_KEY) === '1'
-      } catch {
-        remembered = false
-      }
-      if (remembered) setReviewState(true)
-    }
-    // Runs once after hydration: later changes go through the setters.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (review) writeSession(REVIEW_KEY, '1')
+  }, [review])
+
+  const setUnit = useCallback((next: Unit) => {
+    setUnitChoice(next)
+    writeStored(UNIT_KEY, next)
+    const sp = new URLSearchParams(window.location.search)
+    sp.set('u', next)
+    window.history.replaceState(window.history.state, '', `${window.location.pathname}?${sp.toString()}${window.location.hash}`)
   }, [])
 
-  const setUnit = useCallback(
-    (next: Unit) => {
-      setUnitState(next)
-      writeStored(UNIT_KEY, next)
-      const sp = new URLSearchParams(window.location.search)
-      sp.set('u', next)
-      window.history.replaceState(window.history.state, '', `${window.location.pathname}?${sp.toString()}${window.location.hash}`)
-    },
-    [],
-  )
-
   const setTheme = useCallback((next: Theme) => {
-    setThemeState(next)
+    setThemeChoice(next)
     writeStored(THEME_KEY, next)
     applyTheme(next)
   }, [])
@@ -105,13 +114,8 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
 
   const setReview = useCallback(
     (on: boolean) => {
-      setReviewState(on)
-      try {
-        if (on) window.sessionStorage.setItem(REVIEW_KEY, '1')
-        else window.sessionStorage.removeItem(REVIEW_KEY)
-      } catch {
-        /* nothing to remember */
-      }
+      setReviewChoice(on)
+      writeSession(REVIEW_KEY, on ? '1' : null)
       const sp = new URLSearchParams(window.location.search)
       if (on) sp.set('review', '1')
       else sp.delete('review')

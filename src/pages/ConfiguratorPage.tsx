@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { Icon } from '../components/Icons'
 import { FamilyArt } from '../components/FamilyArt'
 import { useAddLine } from '../features/enquiry/AddToRequest'
 import { Stage } from '../features/product/Stage'
 import { choiceKind, choices, describe, facetLabel, match, valueLabel, whyNot } from '../lib/configurator'
+import { useHydrated } from '../lib/hooks'
 import { brandTitle, usePageMeta } from '../lib/meta'
 import { families, familyBySlug, products } from '../lib/products'
 import { useProduct } from '../lib/productData'
@@ -37,7 +38,6 @@ const read = (params: URLSearchParams): State => ({
 function Step({ title, done, active, children }: { title: string; done: boolean; active: boolean; children: React.ReactNode }) {
   return (
     <section className="step" data-done={done} data-active={active}>
-      <div />
       <div>
         <h2>{title}</h2>
         <div className="step-body">{children}</div>
@@ -51,10 +51,9 @@ export default function ConfiguratorPage() {
   const { unit } = usePrefs()
   const addLine = useAddLine()
   const [note, setNote] = useState('')
-  const [ready, setReady] = useState(false)
   // the pre-rendered page carries no configuration; the link's choices are applied right after it hydrates
+  const ready = useHydrated()
   const s = useMemo(() => (ready ? read(params) : read(new URLSearchParams())), [ready, params])
-  useEffect(() => setReady(true), [])
   const family = familyBySlug.get(s.f)
   const kind = family ? choiceKind(family.slug) : 'ends'
 
