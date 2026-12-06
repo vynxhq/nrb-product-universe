@@ -1,4 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useLocation } from 'react-router'
 
 const noopSubscribe = () => () => {}
 
@@ -11,7 +12,20 @@ export function useHydrated(): boolean {
   return useSyncExternalStore(noopSubscribe, () => true, () => false)
 }
 
+/**
+ * The public address of the current page, on this site's origin. Known only once the page has hydrated:
+ * the pre-rendered HTML has none.
+ */
+export function usePageUrl(): string {
+  const { pathname } = useLocation()
+  const hydrated = useHydrated()
+  if (!hydrated) return ''
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '')
+  return `${window.location.origin}${base}${pathname.replace(/\/$/, '')}/`
+}
+
 /** True while the viewport is narrower than 640 px: the drawing switches to its single-column layout. */
+
 export function useNarrow(maxWidth = 640): boolean {
   const subscribe = (onChange: () => void) => {
     const mq = window.matchMedia(`(max-width: ${maxWidth - 0.02}px)`)

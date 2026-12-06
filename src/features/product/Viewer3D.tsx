@@ -103,6 +103,8 @@ function Model({ url, finish, xray, explode }: ModelProps) {
   const { scene } = useGLTF(url, false)
   const group = useRef<Group>(null)
   const slabs = useRef<Group[]>([])
+  /** For each slab, the two planes that bound it, in the model's own units. */
+  const bounds = useRef<[Plane, Plane][]>([])
   const progress = useRef(0)
   const invalidate = useThree((s) => s.invalidate)
   const reduceMotion = useMemo(() => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches, [])
@@ -122,15 +124,13 @@ function Model({ url, finish, xray, explode }: ModelProps) {
     if (!host) return
     const made: MeshStandardMaterial[] = []
     const nodes: Group[] = []
-    const normal = new Vector3()
-    normal.setComponent(axis, 1)
-    const back = normal.clone().negate()
-    const edges = [box.min, ...cuts, box.min + box.length]
-    edges.slice(0, -1).forEach((a, i) => {
-      const b = edges[i + 1]!
+    const limits: [Plane, Plane][] = []
+    // one more slab than there are cuts
+    for (let i = 0; i <= cuts.length; i++) {
       const clone = scene.clone(true)
-      // each slab keeps only the part of the model between two cuts
-      const clips = cuts.length ? [new Plane(normal, -a), new Plane(back, b)] : undefined
+      // each slab keeps only the part of the model between two cuts; the planes are placed each frame, see below
+      const clips: [Plane, Plane] | undefined = cuts.length ? [new Plane(), new Plane()] : undefined
+      if (clips) limits.push(clips)
       const material = makeMaterial(finish, xray, clips)
       made.push(material)
       clone.traverse((object) => {
@@ -140,14 +140,16 @@ function Model({ url, finish, xray, explode }: ModelProps) {
       holder.add(clone)
       host.add(holder)
       nodes.push(holder)
-    })
+    }
     slabs.current = nodes
+    bounds.current = limits
     progress.current = reduceMotion || !cuts.length ? 1 : 0
     invalidate()
     return () => {
       for (const node of nodes) host.remove(node)
       for (const material of made) material.dispose()
       slabs.current = []
+      bounds.current = []
     }
   }, [scene, axis, box, cuts, finish, xray, reduceMotion, invalidate])
 
@@ -160,7 +162,18 @@ function Model({ url, finish, xray, explode }: ModelProps) {
     }
     const eased = 1 - (1 - progress.current) ** 3
     const count = nodes.length
-    nodes.forEach((node, i) => node.position.setComponent(axis, (i - (count - 1) / 2) * spread * eased))
+    const edges = [box.min, ...cuts, box.min + box.length]
+    const normal = new Vector3().setComponent(axis, 1)
+    const back = normal.clone().negate()
+    nodes.forEach((node, i) => {
+      node.position.setComponent(axis, (i - (count - 1) / 2) * spread * eased)
+      // three.js clips in world space, where the model is scaled, turned and moved: so each slab's planes are
+      // set in the model's units and then carried along with the slab, every frame it is drawn
+      const [near, far] = bounds.current[i]!
+      node.updateWorldMatrix(true, false)
+      near.set(normal, -edges[i]!).applyMatrix4(node.matrixWorld)
+      far.set(back, edges[i + 1]!).applyMatrix4(node.matrixWorld)
+    })
   })
 
   return (
@@ -284,6 +297,6 @@ function SizeProbe(props: ModelProps & { lifeSize: boolean }) {
   const { scene } = useGLTF(props.url, false)
   const size = useMemo(() => new Box3().setFromObject(scene).getSize(new Vector3()).multiplyScalar(1000), [scene])
   // an exploded view is longer than the part: the camera steps back to keep every slab in frame
-  const framed = useMemo(() => (props.explode ? { x: size.x * 1.8, y: size.y, z: size.z * 1.8 } : size), [size, props.explode])
+  const framed = useMemo(() => (props.explode ? { x: size.x * 1.35, y: size.y, z: size.z * 1.35 } : size), [size, props.explode])
   return <CameraRig size={framed} lifeSize={props.lifeSize} />
 }

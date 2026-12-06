@@ -1,14 +1,15 @@
 import { memo, useMemo, useState } from 'react'
-import { Link, useLocation, useParams } from 'react-router'
+import { Link, useParams } from 'react-router'
 import config from '../../site.config'
 import { Icon } from '../components/Icons'
 import { Share } from '../components/Share'
 import { copyFor } from '../content/families'
 import { brandTitle, usePageMeta } from '../lib/meta'
 import { buildEnquiry, EMPTY_CONTACT, lineFromProduct, mailtoUrl, whatsappUrl, type RequestLine } from '../lib/enquiry'
-import { useHydrated } from '../lib/hooks'
+import { usePageUrl } from '../lib/hooks'
 import { compatibility, byId, dimIn, familyBySlug, outlineFromSummary, products, type Compatibility } from '../lib/products'
 import { useProduct } from '../lib/productData'
+import { track } from '../lib/track'
 import { usePrefs } from '../lib/prefs'
 import { useRequest } from '../lib/request'
 import { formatCatalogueLength, formatPressure } from '../lib/units'
@@ -16,6 +17,7 @@ import type { Product, Summary, Unit } from '../lib/types'
 import { PartNumberText } from '../features/catalogue/ProductList'
 import { PartLinks, useAddLine } from '../features/enquiry/AddToRequest'
 import { PartDrawing } from '../features/product/PartDrawing'
+import { Datasheet } from '../features/product/Datasheet'
 import { Stage } from '../features/product/Stage'
 
 const LETTERS: { key: 'F' | 'L' | 'OD' | 'ID'; name: string; what: string }[] = [
@@ -24,15 +26,6 @@ const LETTERS: { key: 'F' | 'L' | 'OD' | 'ID'; name: string; what: string }[] = 
   { key: 'OD', name: 'Outside diameter', what: 'OD' },
   { key: 'ID', name: 'Inside diameter', what: 'ID' },
 ]
-
-/** The public address of the current page. Known only once the page has hydrated: the pre-rendered HTML has none. */
-function usePageUrl(): string {
-  const { pathname } = useLocation()
-  const hydrated = useHydrated()
-  if (!hydrated) return ''
-  const base = import.meta.env.BASE_URL.replace(/\/$/, '')
-  return `${window.location.origin}${base}${pathname.replace(/\/$/, '')}/`
-}
 
 function Missing({ id }: { id: string }) {
   usePageMeta({ title: brandTitle('Product not found'), description: 'This product is not in the catalogue.' })
@@ -288,6 +281,8 @@ const ProductView = memo(function ProductView({ summary, product, full, unit, re
           <AskNow summary={summary} material={material} qty={qty} />
 
           <SharePanel />
+
+          {p && <Datasheet product={p} unit={unit} />}
         </div>
       </div>
 
@@ -460,11 +455,11 @@ const AskNow = memo(function AskNow({ summary, material, qty }: { summary: Summa
         Or enquire about this part now
       </h2>
       <div className="btn-row">
-        <a className="btn btn-solid" href={mailtoUrl(config.enquiry.email, quick.subject, quick.body)}>
+        <a className="btn btn-solid" href={mailtoUrl(config.enquiry.email, quick.subject, quick.body)} onClick={() => track('Enquiry by email', { family: summary.family })}>
           <Icon name="mail" size={18} /> Email
         </a>
         {config.enquiry.whatsapp.enabled && (
-          <a className="btn" href={whatsappUrl(config.enquiry.whatsapp.number, quick.body)} target="_blank" rel="noopener noreferrer">
+          <a className="btn" href={whatsappUrl(config.enquiry.whatsapp.number, quick.body)} target="_blank" rel="noopener noreferrer" onClick={() => track('Enquiry by WhatsApp', { family: summary.family })}>
             <Icon name="whatsapp" size={18} /> WhatsApp
           </a>
         )}

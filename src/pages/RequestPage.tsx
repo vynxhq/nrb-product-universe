@@ -8,6 +8,7 @@ import { buildEnquiry, decodeLines, encodeLines, EMPTY_CONTACT, lineFromProduct,
 import { byId } from '../lib/products'
 import { decodePartNumber } from '../lib/decoder'
 import { useRequest } from '../lib/request'
+import { track } from '../lib/track'
 import { brandTitle, usePageMeta } from '../lib/meta'
 import { downloadRequestPdf } from '../features/enquiry/pdf'
 import type { Summary } from '../lib/types'
@@ -81,6 +82,7 @@ export default function RequestPage() {
     try {
       const qr = shareUrl ? await import('qrcode').then((m) => m.toDataURL(shareUrl, { margin: 1, width: 512, errorCorrectionLevel: 'M', color: { dark: '#151515', light: '#ffffff' } })) : null
       await downloadRequestPdf({ brand: config.brand, draftNotice: config.draftNotice ? 'Draft for NRB review. Not for publication.' : '', lines, contact, sourceUrl: source, qr })
+      track('Request PDF')
       setPdfState('idle')
     } catch {
       setPdfState('failed')
@@ -224,11 +226,11 @@ export default function RequestPage() {
                 </p>
               </div>
               <div className="btn-row" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
-                <a className="btn btn-primary send-btn" href={mailtoUrl(config.enquiry.email, enquiry.subject, fullBody)}>
+                <a className="btn btn-primary send-btn" onClick={() => track('Request sent by email', { lines: lines.length })} href={mailtoUrl(config.enquiry.email, enquiry.subject, fullBody)}>
                   <Icon name="mail" /> Send by email
                 </a>
                 {config.enquiry.whatsapp.enabled && (
-                  <a className="btn btn-solid send-btn" href={whatsappUrl(config.enquiry.whatsapp.number, fullBody)} target="_blank" rel="noopener noreferrer">
+                  <a className="btn btn-solid send-btn" onClick={() => track('Request sent by WhatsApp', { lines: lines.length })} href={whatsappUrl(config.enquiry.whatsapp.number, fullBody)} target="_blank" rel="noopener noreferrer">
                     <Icon name="whatsapp" /> Send by WhatsApp
                   </a>
                 )}

@@ -149,3 +149,18 @@ test('nothing is sent anywhere until a send button is pressed', async ({ page })
   const outside = requests.filter((u) => !u.startsWith('http://localhost'))
   expect(outside).toEqual([])
 })
+
+test('a product downloads as a one-page datasheet', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'checked once')
+  await page.goto(go('products/adpt-12mp-16mpm/'), { waitUntil: 'networkidle' })
+  const waiting = page.waitForEvent('download', { timeout: 30_000 })
+  await page.getByRole('button', { name: 'Download datasheet (PDF)' }).click()
+  const download = await waiting
+  expect(download.suggestedFilename()).toBe('NRB-ADPT-12MP-16MPM-datasheet.pdf')
+  const stream = await download.createReadStream()
+  const chunks: Buffer[] = []
+  for await (const chunk of stream!) chunks.push(chunk as Buffer)
+  const file = Buffer.concat(chunks)
+  expect(file.subarray(0, 5).toString()).toBe('%PDF-')
+  expect(file.length).toBeGreaterThan(5_000)
+})

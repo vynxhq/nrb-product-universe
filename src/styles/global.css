@@ -2372,6 +2372,13 @@ summary,
   z-index: 4;
 }
 
+/* the tag and the hint float over the stage: they are not layers that fill it */
+.stage-tag,
+.stage-hint {
+  width: auto;
+  height: auto;
+}
+
 :root {
   --accent-text: var(--accent);
 }

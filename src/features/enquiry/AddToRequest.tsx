@@ -5,6 +5,7 @@ import type { PartGroup } from '../../lib/products'
 import { ProductArt } from '../../components/FamilyArt'
 import { lineFromProduct } from '../../lib/enquiry'
 import { useRequest } from '../../lib/request'
+import { track } from '../../lib/track'
 import type { Summary, Unit } from '../../lib/types'
 import { formatPressure } from '../../lib/units'
 import { PartNumberText } from '../catalogue/ProductList'
@@ -22,6 +23,7 @@ export function useAddLine() {
   const addLine = useCallback(
     (p: Summary, material = '', qty = 1) => {
       add(lineFromProduct(p, material, qty))
+      track('Added to request list', { family: p.family })
       setFlash(`${p.partNumber} added to the request list`)
     },
     [add],

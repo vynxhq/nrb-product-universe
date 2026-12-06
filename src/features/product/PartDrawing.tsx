@@ -64,7 +64,8 @@ export const PartDrawing = memo(function PartDrawing({ product, unit, detailed =
   const H = wide ? 300 : 250
   const x0 = wide ? 30 : 20
   const cy = wide ? 118 : 92
-  const availW = wide ? 430 : W - 2 * x0
+  // on a phone the end view sits above the far end of the part: the part stops short of it
+  const availW = wide ? 430 : W - 2 * x0 - 26
   const s = Math.min(availW / L, (wide ? 84 : 62) / half)
   const male = detailed ? maleEnd(product) : null
 
