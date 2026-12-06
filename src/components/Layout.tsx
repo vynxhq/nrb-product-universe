@@ -72,10 +72,11 @@ export function Header() {
               </Link>
             )}
             {!review && (
+              // full size, at the end of the strip; on a phone the strip scrolls and would clip it,
+              // so there the switch in the page footer is the way in
               <button
                 type="button"
-                className="icon-btn"
-                style={{ minHeight: 36 }}
+                className="icon-btn nav-review"
                 onClick={() => setReview(true)}
                 aria-label="Turn on review mode"
                 title="Review mode: for NRB's validation"

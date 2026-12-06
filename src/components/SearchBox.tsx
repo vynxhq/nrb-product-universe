@@ -34,6 +34,8 @@ export function SearchBox({ initial, placeholder, autoFocus, label = 'Search', s
         autoCapitalize="characters"
         spellCheck={false}
         autoFocus={autoFocus}
+        // a search box with suggestions is a combobox in ARIA terms
+        role="combobox"
         aria-expanded={hits.length > 0 && focused}
         aria-controls={hits.length > 0 ? listId : undefined}
         aria-autocomplete="list"

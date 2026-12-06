@@ -1,4 +1,4 @@
-import { Component, lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Component, lazy, memo, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Icon } from '../../components/Icons'
 import { useIntent } from '../../lib/hooks'
 import { withBase } from '../../lib/base'
@@ -53,7 +53,7 @@ function drawingOf(summary: Summary, product: Product | null): Drawing {
  * The picture of a part. The drawing is there at once; the 3D model loads when the visitor shows intent
  * (pointer, touch, scroll or key), only if a model exists and the device can draw it.
  */
-export function Stage({ summary, product, unit, compact }: StageProps) {
+export const Stage = memo(function Stage({ summary, product, unit, compact }: StageProps) {
   const intent = useIntent()
   const art = useRef<HTMLDivElement>(null)
   const [finish, setFinish] = useState<'steel' | 'brass'>('steel')
@@ -182,5 +182,5 @@ export function Stage({ summary, product, unit, compact }: StageProps) {
       )}
     </figure>
   )
-}
+})
 

@@ -8,7 +8,7 @@
  * Base path comes from site.config.ts, so the result works under /<repository>/ on GitHub Pages
  * or at a domain root.
  */
-import { mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { build } from 'vite'
@@ -86,8 +86,28 @@ for (const route of routes) {
 writeFileSync(path.join(dist, 'robots.txt'), config.noIndex ? 'User-agent: *\nDisallow: /\n' : 'User-agent: *\nAllow: /\n')
 
 // The service worker cache is invalidated on every build.
-const sw = readFileSync(path.join(dist, 'sw.js'), 'utf8').replaceAll('__NRB_SW_VERSION__', `${config.basePath}@${Date.now()}`)
+// It is also told which files to save when it installs: the script and style every page needs (the
+// entry script with what it imports directly, not the 3D and PDF files that are loaded only on request)
+// and the typefaces. The rest of the site is saved as it is opened.
+const assets = path.join(dist, 'assets')
+const staticImports = (file, seen = new Set()) => {
+  if (seen.has(file)) return seen
+  seen.add(file)
+  const source = readFileSync(path.join(assets, file), 'utf8')
+  for (const m of source.matchAll(/from"\.\/([^"]+)"/g)) staticImports(m[1], seen)
+  return seen
+}
+const entryScript = [...template.matchAll(/assets\/([^"']+\.js)"/g)].map((m) => m[1])[0]
+const precache = [
+  ...[...staticImports(entryScript)].map((file) => `./assets/${file}`),
+  ...[...template.matchAll(/assets\/([^"']+\.(?:css|woff2))"/g)].map((m) => `./assets/${m[1]}`),
+  ...readdirSync(assets).filter((file) => file.endsWith('.woff2')).map((file) => `./assets/${file}`),
+]
+const sw = readFileSync(path.join(dist, 'sw.js'), 'utf8')
+  .replaceAll('__NRB_SW_VERSION__', `${config.basePath}@${Date.now()}`)
+  .replaceAll('__NRB_PRECACHE__', () => JSON.stringify([...new Set(precache)]))
 writeFileSync(path.join(dist, 'sw.js'), sw)
+for (const file of precache) if (!existsSync(path.join(dist, file))) throw new Error(`service worker is told to save a file that does not exist: ${file}`)
 
 rmSync(serverDir, { recursive: true, force: true })
 

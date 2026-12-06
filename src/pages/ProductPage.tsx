@@ -1,18 +1,18 @@
-import { useState } from 'react'
+import { memo, useMemo, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
 import config from '../../site.config'
 import { Icon } from '../components/Icons'
 import { Share } from '../components/Share'
 import { copyFor } from '../content/families'
 import { brandTitle, usePageMeta } from '../lib/meta'
-import { buildEnquiry, EMPTY_CONTACT, lineFromProduct, mailtoUrl, whatsappUrl } from '../lib/enquiry'
+import { buildEnquiry, EMPTY_CONTACT, lineFromProduct, mailtoUrl, whatsappUrl, type RequestLine } from '../lib/enquiry'
 import { useHydrated } from '../lib/hooks'
-import { compatibility, byId, dimIn, familyBySlug, outlineFromSummary, products } from '../lib/products'
+import { compatibility, byId, dimIn, familyBySlug, outlineFromSummary, products, type Compatibility } from '../lib/products'
 import { useProduct } from '../lib/productData'
 import { usePrefs } from '../lib/prefs'
 import { useRequest } from '../lib/request'
 import { formatCatalogueLength, formatPressure } from '../lib/units'
-import type { Product } from '../lib/types'
+import type { Product, Summary, Unit } from '../lib/types'
 import { PartNumberText } from '../features/catalogue/ProductList'
 import { PartLinks, useAddLine } from '../features/enquiry/AddToRequest'
 import { PartDrawing } from '../features/product/PartDrawing'
@@ -70,7 +70,16 @@ export default function ProductPage() {
   const [qty, setQty] = useState(1)
   const [lifeDrawing, setLifeDrawing] = useState(false)
   const [dimsOn, setDimsOn] = useState(true)
-  const url = usePageUrl()
+
+  // Worked out once per product, not on every render: the page renders several times while it hydrates
+  // and while the full record arrives. They sit above the early return for an unknown product, as hooks must.
+  const compat = useMemo(() => (summary ? compatibility(summary) : null), [summary])
+  const siblings = useMemo(() => (summary ? products.filter((x) => x.familySlug === summary.familySlug && x.id !== summary.id) : []), [summary])
+  // the outline from the light index, as one object per product, so the drawing is not drawn again without need
+  const outlineDrawing = useMemo(
+    () => (summary ? { outline: outlineFromSummary(summary), familySlug: summary.familySlug, dimensions: summary.dims, ends: summary.ends, partNumber: summary.partNumber } : null),
+    [summary],
+  )
 
   usePageMeta({
     title: brandTitle(summary ? `${summary.partNumber} · ${summary.family}` : 'Product not found'),
@@ -83,14 +92,70 @@ export default function ProductPage() {
     if (status === 'loading') return <main id="main" tabIndex={-1} className="wrap page" aria-busy="true" />
     return <Missing id={id} />
   }
+  return (
+    <ProductView
+      summary={summary}
+      product={(product as Product | null) ?? outlineDrawing!}
+      full={product !== null}
+      unit={unit}
+      review={review}
+      lines={lines}
+      flash={flash}
+      add={add}
+      material={material}
+      setMaterial={setMaterial}
+      qty={qty}
+      setQty={setQty}
+      lifeDrawing={lifeDrawing}
+      setLifeDrawing={setLifeDrawing}
+      dimsOn={dimsOn}
+      setDimsOn={setDimsOn}
+      compat={compat!}
+      siblings={siblings}
+    />
+  )
+}
+
+/** What the drawing needs: the outline with the product's dimensions and ends. */
+type Drawing = Pick<Product, 'outline' | 'familySlug' | 'dimensions' | 'ends' | 'partNumber'>
+
+interface ViewProps {
+  summary: Summary
+  /** The full record when it has arrived; until then only enough to draw the outline. */
+  product: Product | Drawing
+  /** True when `product` is the full record. */
+  full: boolean
+  unit: Unit
+  review: boolean
+  lines: RequestLine[]
+  flash: string | null
+  add: (p: Summary, material?: string, qty?: number) => void
+  material: string
+  setMaterial: (material: string) => void
+  qty: number
+  setQty: (qty: number | ((qty: number) => number)) => void
+  lifeDrawing: boolean
+  setLifeDrawing: (setter: (on: boolean) => boolean) => void
+  dimsOn: boolean
+  setDimsOn: (setter: (on: boolean) => boolean) => void
+  compat: Compatibility
+  siblings: Summary[]
+}
+
+/**
+ * The page itself. After hydration a page renders a few more times for reasons that do not change what
+ * is on it (the device's unit and theme applying, the viewport being measured). Nothing here depends on
+ * those, so this view is skipped for them: on a phone that saves two full passes over the page.
+ * The two parts that need the page's own address, which is unknown at build time, read it themselves.
+ */
+const ProductView = memo(function ProductView({ summary, product, full, unit, review, lines, flash, add, material, setMaterial, qty, setQty, lifeDrawing, setLifeDrawing, dimsOn, setDimsOn, compat, siblings }: ViewProps) {
   const family = familyBySlug.get(summary.familySlug)
-  const compat = compatibility(summary)
-  const p = product as Product | null
+  // the 3D stage is told there is no model until the full record arrives
+  const p = full ? (product as Product) : null
   const dims = (key: 'F' | 'L' | 'OD' | 'ID') => formatCatalogueLength(summary.dims[key], unit) ?? '—'
   const pressure = formatPressure(summary, unit)
   const inList = lines.filter((l) => l.productId === summary.id)
-  const siblings = products.filter((x) => x.familySlug === summary.familySlug && x.id !== summary.id)
-  const quick = buildEnquiry([lineFromProduct(summary, material, qty)], EMPTY_CONTACT, url, config.brand)
+  const drawingProduct = product
 
   return (
     <main id="main" tabIndex={-1} className="wrap page stack-l fade-in">
@@ -149,7 +214,7 @@ export default function ProductPage() {
                 : 'Schematic: it shows the form of the part, not its size. The dimensions are in the specification below.'}
             </p>
             <div className={lifeDrawing ? 'drawing-life' : 'drawing-fit'} style={summary.hasModel ? undefined : { maxWidth: 420, marginInline: 'auto' }}>
-              <PartDrawing product={p ?? { outline: outlineFromSummary(summary), familySlug: summary.familySlug, dimensions: summary.dims, ends: summary.ends, partNumber: summary.partNumber }} unit={unit} detailed={dimsOn} lifeSize={lifeDrawing} />
+              <PartDrawing product={drawingProduct} unit={unit} detailed={dimsOn} lifeSize={lifeDrawing} />
             </div>
             {lifeDrawing && summary.hasModel && <p className="small muted">Shown at exact size on a screen with true units: {dimIn(summary, 'L')} inches across. Scroll sideways if it is wider than the screen.</p>}
           </section>
@@ -220,31 +285,9 @@ export default function ProductPage() {
             </Link>
           </section>
 
-          <section className="stack" style={{ gap: 8 }}>
-            <h2 className="small" style={{ color: 'var(--text-2)', fontWeight: 600 }}>
-              Or enquire about this part now
-            </h2>
-            <div className="btn-row">
-              <a className="btn btn-solid" href={mailtoUrl(config.enquiry.email, quick.subject, quick.body)}>
-                <Icon name="mail" size={18} /> Email
-              </a>
-              {config.enquiry.whatsapp.enabled && (
-                <a className="btn" href={whatsappUrl(config.enquiry.whatsapp.number, quick.body)} target="_blank" rel="noopener noreferrer">
-                  <Icon name="whatsapp" size={18} /> WhatsApp
-                </a>
-              )}
-            </div>
-            <p className="small muted">Opens your mail app or WhatsApp with the part, quantity and a link to this page already written.</p>
-          </section>
+          <AskNow summary={summary} material={material} qty={qty} />
 
-          <section className="stack" style={{ gap: 8 }}>
-            <h2 className="small" style={{ color: 'var(--text-2)', fontWeight: 600 }}>
-              Share
-            </h2>
-            <div className="btn-row">
-              <Share url={url} title="Continue on your phone" />
-            </div>
-          </section>
+          <SharePanel />
         </div>
       </div>
 
@@ -404,6 +447,45 @@ export default function ProductPage() {
         )}
       </section>
     </main>
+  )
+})
+
+/** One tap on Email or WhatsApp, for this part alone, with the part, the quantity and a link to this page. */
+const AskNow = memo(function AskNow({ summary, material, qty }: { summary: Summary; material: string; qty: number }) {
+  const url = usePageUrl()
+  const quick = buildEnquiry([lineFromProduct(summary, material, qty)], EMPTY_CONTACT, url, config.brand)
+  return (
+    <section className="stack" style={{ gap: 8 }}>
+      <h2 className="small" style={{ color: 'var(--text-2)', fontWeight: 600 }}>
+        Or enquire about this part now
+      </h2>
+      <div className="btn-row">
+        <a className="btn btn-solid" href={mailtoUrl(config.enquiry.email, quick.subject, quick.body)}>
+          <Icon name="mail" size={18} /> Email
+        </a>
+        {config.enquiry.whatsapp.enabled && (
+          <a className="btn" href={whatsappUrl(config.enquiry.whatsapp.number, quick.body)} target="_blank" rel="noopener noreferrer">
+            <Icon name="whatsapp" size={18} /> WhatsApp
+          </a>
+        )}
+      </div>
+      <p className="small muted">Opens your mail app or WhatsApp with the part, quantity and a link to this page already written.</p>
+    </section>
+  )
+})
+
+/** Copy the page's link, or open a QR code to continue on a phone. */
+function SharePanel() {
+  const url = usePageUrl()
+  return (
+    <section className="stack" style={{ gap: 8 }}>
+      <h2 className="small" style={{ color: 'var(--text-2)', fontWeight: 600 }}>
+        Share
+      </h2>
+      <div className="btn-row">
+        <Share url={url} title="Continue on your phone" />
+      </div>
+    </section>
   )
 }
 

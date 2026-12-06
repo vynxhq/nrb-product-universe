@@ -1,4 +1,4 @@
-import { useId, type SVGProps } from 'react'
+import { memo, useId, type SVGProps } from 'react'
 import type { Summary } from '../lib/types'
 
 type ArtProps = { className?: string; title?: string } & Omit<SVGProps<SVGSVGElement>, 'className' | 'title'>
@@ -24,7 +24,7 @@ const FILL = 'var(--faint)'
  * One schematic drawing per family, in one style: outline of the part, its bore and seat, thread convention,
  * centre line. Schematic, not to scale: it shows what the part is, never a size.
  */
-export function FamilyArt({ slug, className, title, ...rest }: { slug: string } & ArtProps) {
+export const FamilyArt = memo(function FamilyArt({ slug, className, title, ...rest }: { slug: string } & ArtProps) {
   const id = useId()
   const common: SVGProps<SVGSVGElement> = {
     viewBox: '0 0 240 140',
@@ -149,10 +149,10 @@ export function FamilyArt({ slug, className, title, ...rest }: { slug: string } 
       </g>
     </svg>
   )
-}
+})
 
 /** The true silhouette of a modelled part, from the model's outline. Used in cards and tiles. */
-export function PartArt({ product, className, title, ...rest }: { product: Pick<Summary, 'profile'> } & ArtProps) {
+export const PartArt = memo(function PartArt({ product, className, title, ...rest }: { product: Pick<Summary, 'profile'> } & ArtProps) {
   const id = useId()
   const profile = product.profile
   if (!profile) return null
@@ -177,11 +177,11 @@ export function PartArt({ product, className, title, ...rest }: { product: Pick<
       <path d={`M${(-pad).toFixed(3)} 0 H${(length + pad).toFixed(3)}`} stroke="currentColor" strokeWidth={0.8} vectorEffect="non-scaling-stroke" strokeDasharray="8 3 2 3" opacity={0.55} fill="none" />
     </svg>
   )
-}
+})
 
 /** The best picture available for a product at list size: its own silhouette when it has a model, the family drawing otherwise. */
-export function ProductArt({ product, className, title }: { product: Pick<Summary, 'profile' | 'familySlug' | 'partNumber'>; className?: string; title?: boolean }) {
+export const ProductArt = memo(function ProductArt({ product, className, title }: { product: Pick<Summary, 'profile' | 'familySlug' | 'partNumber'>; className?: string; title?: boolean }) {
   const label = title ? `Drawing of ${product.partNumber}` : undefined
   if (product.profile) return <PartArt product={product} className={className} title={label} />
   return <FamilyArt slug={product.familySlug} className={className} title={title ? `Schematic drawing of a ${product.familySlug.replace(/-/g, ' ')}` : undefined} />
-}
+})

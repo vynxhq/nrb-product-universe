@@ -23,15 +23,21 @@ export function Dialog({ open, onClose, title, children, className = '' }: { ope
 
   return (
     <dialog ref={ref} className={`dialog ${className}`} aria-labelledby={titleId} onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="dialog-head">
-        <h2 id={titleId} className="small" style={{ fontSize: '1rem' }}>
-          {title}
-        </h2>
-        <button type="button" className="icon-btn" onClick={onClose} aria-label="Close">
-          <Icon name="close" />
-        </button>
-      </div>
-      <div className="dialog-body">{children}</div>
+      {/* The contents exist only while the dialog is open: a closed dialog must not cost anything,
+          whether that is a filter panel built twice or a QR code worked out for nobody. */}
+      {open && (
+        <>
+          <div className="dialog-head">
+            <h2 id={titleId} className="small" style={{ fontSize: '1rem' }}>
+              {title}
+            </h2>
+            <button type="button" className="icon-btn" onClick={onClose} aria-label="Close">
+              <Icon name="close" />
+            </button>
+          </div>
+          <div className="dialog-body">{children}</div>
+        </>
+      )}
     </dialog>
   )
 }

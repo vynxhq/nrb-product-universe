@@ -19,6 +19,12 @@ const basename = base === '/' ? '' : base.replace(/\/$/, '')
 const all = await loadAllProducts(products.map((p) => p.id))
 provideSsrProducts(Object.fromEntries(all.map((p) => [p.id, p])))
 
+// Most pages are loaded as their own file (see App.tsx). Their loading starts on first render and
+// finishes a tick later, so each route is drawn once unseen and the whole set is left to settle
+// before any page is written: a page drawn while its file is still loading would come out empty.
+for (const path of ['/catalogue', '/decoder', '/configure', '/request', '/reference', '/find', '/review', '/offline', '/not-a-page']) render(path)
+await new Promise((resolve) => setTimeout(resolve, 200))
+
 function stripBase(pathname: string): string {
   return basename && pathname.startsWith(basename) ? pathname.slice(basename.length) || '/' : pathname
 }

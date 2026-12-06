@@ -21,6 +21,10 @@
       })()
     </script>
     __NRB_HEAD__
+    <!-- The typefaces are wanted for the first screen: asking for them here saves a round trip behind the stylesheet. -->
+    <link rel="preload" href="/src/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/src/assets/fonts/jetbrains-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/src/assets/fonts/jetbrains-mono-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin />
     <script type="module" src="/src/main.tsx"></script>
   </head>
   <body>

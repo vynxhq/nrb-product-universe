@@ -71,20 +71,21 @@
   src: url('../assets/fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2');
 }
 
+/* Two weights of the mono face, not three: a third would be a fifth of what the first screen downloads.
+   Bold text set in it uses the 500 face (and is not emboldened on top of that). */
 @font-face {
   font-family: 'JetBrains Mono';
   font-style: normal;
   font-display: swap;
-  font-weight: 500;
+  font-weight: 500 900;
   src: url('../assets/fonts/jetbrains-mono-latin-500-normal.woff2') format('woff2');
 }
 
-@font-face {
-  font-family: 'JetBrains Mono';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 700;
-  src: url('../assets/fonts/jetbrains-mono-latin-700-normal.woff2') format('woff2');
+.mono,
+.pn,
+code,
+pre {
+  font-synthesis-weight: none;
 }
 
 :root {
@@ -275,9 +276,7 @@ canvas {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: var(--panel);
-  -webkit-backdrop-filter: saturate(1.4) blur(14px);
-  backdrop-filter: saturate(1.4) blur(14px);
+  background: var(--panel-solid);
   border-bottom: 1px solid var(--line);
 }
 
@@ -377,6 +376,19 @@ canvas {
 
 .site-nav::-webkit-scrollbar {
   display: none;
+}
+
+/* the review-mode switch sits at the end of the strip, clear of the links beside it */
+.nav-review {
+  flex: none;
+  margin-left: auto;
+}
+
+@media (max-width: 899.98px) {
+  /* on a phone the strip scrolls and would cut the button: the switch in the page footer is the way in */
+  .nav-review {
+    display: none;
+  }
 }
 
 .site-nav a {
@@ -1373,8 +1385,6 @@ a.eyebrow {
   padding: 6px 12px;
   border-radius: 999px;
   background: var(--panel);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
   border: 1px solid var(--line);
   font-size: 0.75rem;
   color: var(--text-2);
@@ -1779,9 +1789,7 @@ a.eyebrow {
   z-index: 40;
   margin-top: 16px;
   padding: 10px var(--pad) calc(10px + env(safe-area-inset-bottom));
-  background: var(--panel);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
+  background: var(--panel-solid);
   border-top: 1px solid var(--line);
   display: flex;
   gap: 8px;
@@ -1978,9 +1986,7 @@ a.eyebrow {
   z-index: 45;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  background: var(--panel);
-  -webkit-backdrop-filter: saturate(1.4) blur(14px);
-  backdrop-filter: saturate(1.4) blur(14px);
+  background: var(--panel-solid);
   border-top: 1px solid var(--line);
   padding-bottom: env(safe-area-inset-bottom);
 }

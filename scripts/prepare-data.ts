@@ -385,7 +385,7 @@ const fonts: [string, string][] = [
   ['@fontsource-variable/inter/files/inter-latin-wght-normal.woff2', 'inter-latin-wght-normal.woff2'],
   ['@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2', 'jetbrains-mono-latin-400-normal.woff2'],
   ['@fontsource/jetbrains-mono/files/jetbrains-mono-latin-500-normal.woff2', 'jetbrains-mono-latin-500-normal.woff2'],
-  ['@fontsource/jetbrains-mono/files/jetbrains-mono-latin-700-normal.woff2', 'jetbrains-mono-latin-700-normal.woff2'],
+
 ]
 for (const [from, to] of fonts) copyFileSync(path.join(projectRoot, 'node_modules', from), path.join(fontsDir, to))
 

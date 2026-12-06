@@ -31,9 +31,12 @@ export async function loadProduct(id: string): Promise<Product> {
   const hit = cache.get(id)
   if (hit) return hit
   if (import.meta.env.SSR) {
-    // at build time the records are read from disk; the bundle sits one folder below the project root
+    // At build time the records are read from disk. The build runs from the project root; the path is
+    // not taken relative to this file, which ends up in a different folder once the code is split.
     const { readFileSync } = await import('node:fs')
-    const data = JSON.parse(readFileSync(new URL(`../public/data/products/${encodeURIComponent(id)}.json`, import.meta.url), 'utf8')) as Product
+    const { resolve } = await import('node:path')
+    const file = resolve(process.cwd(), 'public', 'data', 'products', `${id}.json`)
+    const data = JSON.parse(readFileSync(file, 'utf8')) as Product
     cache.set(id, data)
     return data
   }

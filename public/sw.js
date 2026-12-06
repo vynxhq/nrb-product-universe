@@ -1,6 +1,9 @@
 /* Offline tolerance for the NRB catalogue. Caches what was opened, so it opens again without a connection. */
 const CACHE = 'nrb-' + '__NRB_SW_VERSION__'
-const CORE = ['./', './catalogue/', './offline/', './data/index.json']
+/* Saved when the worker is installed: the pages every route leads from, the data index, and the
+   site's own script, style and typefaces (__NRB_PRECACHE__ is filled in by the build). Without these a
+   page that was opened before the worker started would come back offline as text that cannot answer. */
+const CORE = ['./', './catalogue/', './offline/', './data/index.json'].concat(__NRB_PRECACHE__)
 const OFFLINE = './offline/'
 const TIMEOUT = 6000
 
@@ -36,10 +39,11 @@ self.addEventListener('fetch', (event) => {
       Promise.race([fetch(request), timeout(TIMEOUT)])
         .then((response) => {
           const copy = response.clone()
-          caches.open(CACHE).then((cache) => cache.put(request, copy))
-          return response
+          // the copy is kept before the answer is returned, so a page that has just been read is already
+          // saved if the connection drops the next moment
+          return caches.open(CACHE).then((cache) => cache.put(request, copy)).then(() => response)
         })
-        .catch(() => caches.match(request, { ignoreSearch: true }).then((hit) => hit || caches.match(OFFLINE))),
+        .catch(() => caches.match(request, { ignoreSearch: true, ignoreVary: true }).then((hit) => hit || caches.match(OFFLINE))),
     )
     return
   }
@@ -47,7 +51,7 @@ self.addEventListener('fetch', (event) => {
   // Data files: show what is cached, refresh in the background.
   if (url.pathname.includes('/data/')) {
     event.respondWith(
-      caches.match(request).then((hit) => {
+      caches.match(request, { ignoreSearch: true, ignoreVary: true }).then((hit) => {
         const network = fetch(request)
           .then((response) => {
             if (response.ok) caches.open(CACHE).then((cache) => cache.put(request, response.clone()))
@@ -62,7 +66,7 @@ self.addEventListener('fetch', (event) => {
 
   // Scripts, styles, fonts, 3D models: cached on first use.
   event.respondWith(
-    caches.match(request).then(
+    caches.match(request, { ignoreSearch: true, ignoreVary: true }).then(
       (hit) =>
         hit ||
         fetch(request).then((response) => {

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { Icon } from '../../components/Icons'
 import type { PartGroup } from '../../lib/products'
@@ -18,12 +18,17 @@ export function useAddLine() {
     const t = window.setTimeout(() => setFlash(null), 2200)
     return () => window.clearTimeout(t)
   }, [flash])
-  return {
-    flash,
-    add: (p: Summary, material = '', qty = 1) => {
+  // the same function from render to render, so a memoised view that receives it is not re-rendered for nothing
+  const addLine = useCallback(
+    (p: Summary, material = '', qty = 1) => {
       add(lineFromProduct(p, material, qty))
       setFlash(`${p.partNumber} added to the request list`)
     },
+    [add],
+  )
+  return {
+    flash,
+    add: addLine,
   }
 }
 

@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import { Link } from 'react-router'
 import type { Summary, Unit } from '../../lib/types'
 import { formatCatalogueLength, formatPressure } from '../../lib/units'
@@ -27,17 +28,17 @@ export function dimensionText(p: Summary, key: 'F' | 'L', unit: Unit): { text: s
   return { text: '—', note: 'No value for this dimension' }
 }
 
-export function PressureText({ p, unit }: { p: Pick<Summary, 'psi' | 'bar'>; unit: Unit }) {
+export const PressureText = memo(function PressureText({ p, unit }: { p: Pick<Summary, 'psi' | 'bar'>; unit: Unit }) {
   const { primary, secondary } = formatPressure(p, unit)
   return (
     <span className="num" title={secondary}>
       {primary}
     </span>
   )
-}
+})
 
-/** Mobile: cards with the three facts that matter first. */
-export function ProductCards({ items, review, unit }: { items: Summary[]; review?: boolean; unit: Unit }) {
+/** Mobile: cards with the three facts that matter first. Rendered once per list and unit: a list of 280 must not be drawn again when something else on the page changes. */
+export const ProductCards = memo(function ProductCards({ items, review, unit }: { items: Summary[]; review?: boolean; unit: Unit }) {
   return (
     <ul className="cards" aria-label="Products">
       {items.map((p) => (
@@ -76,10 +77,10 @@ export function ProductCards({ items, review, unit }: { items: Summary[]; review
       ))}
     </ul>
   )
-}
+})
 
 /** Desktop: a dense table an engineer will like. */
-export function ProductTable({ items, review, unit, showFamily = true, maxHeight }: { items: Summary[]; review?: boolean; unit: Unit; showFamily?: boolean; maxHeight?: boolean }) {
+export const ProductTable = memo(function ProductTable({ items, review, unit, showFamily = true, maxHeight }: { items: Summary[]; review?: boolean; unit: Unit; showFamily?: boolean; maxHeight?: boolean }) {
   return (
     <div className={`tbl-wrap ${maxHeight ? 'tbl-scroll' : ''}`}>
       <table className="tbl">
@@ -141,7 +142,7 @@ export function ProductTable({ items, review, unit, showFamily = true, maxHeight
       </table>
     </div>
   )
-}
+})
 
 /** Cards on a phone, the table from tablet width up. One data set, two presentations. */
 export function ProductList({ items, review, unit, showFamily, maxHeight }: { items: Summary[]; review?: boolean; unit: Unit; showFamily?: boolean; maxHeight?: boolean }) {

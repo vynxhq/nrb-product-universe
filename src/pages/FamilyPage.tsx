@@ -30,6 +30,8 @@ export default function FamilyPage() {
   })
 
   const list = useMemo(() => products.filter((p) => p.familySlug === slug), [slug])
+  // remembered: the list of this family is only sorted again when the search or the order changes
+  const shown = useMemo(() => sortProducts(searchProducts(list, query), sort), [list, query, sort])
   if (!family) {
     return (
       <main id="main" tabIndex={-1} className="wrap page">
@@ -44,7 +46,6 @@ export default function FamilyPage() {
   }
 
   const copy = copyFor(family)
-  const shown = sortProducts(searchProducts(list, query), sort)
   const sizes = unique(list.map((p) => p.dashSize)).sort((a, b) => Number(a) - Number(b))
   const endSizes = unique(list.flatMap((p) => (p.ends ? [p.ends.t1.sizeIn, p.ends.t2.sizeIn] : []))).sort((a, b) => Number(a) - Number(b))
   const pressures = unique(list.map((p) => p.psi)).sort((a, b) => Number(b) - Number(a))

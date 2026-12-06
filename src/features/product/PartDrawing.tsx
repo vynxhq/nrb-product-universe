@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import type { Product } from '../../lib/types'
 import { formatCatalogueLength } from '../../lib/units'
 import type { Unit } from '../../lib/types'
@@ -32,7 +33,7 @@ function maleEnd(product: Props['product']): 'left' | 'right' | null {
  * The dimensioned drawing. Shape from the model's outline; the numbers printed are the product's dimensions
  * (NRB's catalogue value, else the inferred or referenced value), in the unit the visitor chose.
  */
-export function PartDrawing({ product, unit, detailed = false, lifeSize = false, className }: Props) {
+export const PartDrawing = memo(function PartDrawing({ product, unit, detailed = false, lifeSize = false, className }: Props) {
   const narrow = useNarrow()
   const o = product.outline
   if (!o) {
@@ -125,7 +126,7 @@ export function PartDrawing({ product, unit, detailed = false, lifeSize = false,
       <style>{`.dim{stroke:var(--edge);fill:var(--accent-text);stroke-width:1}.dim text{stroke:none;font-family:var(--mono);font-size:${fs}px;font-weight:500}`}</style>
     </svg>
   )
-}
+})
 
 /** The silhouette: top and bottom profile, centre line, hidden bore at each end, and the thread line on a male end. */
 function Outline({ o, x0, cy, s, male, nss }: { o: NonNullable<Product['outline']>; x0: number; cy: number; s: number; male: 'left' | 'right' | null; nss?: boolean }) {
