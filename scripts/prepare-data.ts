@@ -225,8 +225,39 @@ function faceRadii(positions: Float32Array, at: 'min' | 'max'): number[] {
   return distinct.map((r) => Math.round(r * 20000) / 10000)
 }
 
+/** The length of the model along its axis: NRB's catalogue value, else the product's own length parameter. */
+function modelLength(p: SourceProduct): number {
+  const value = shownDims(p)[1]
+  if (value) {
+    const inches = parseInch(value)
+    if (inches !== null) return inches
+  }
+  for (const name of ['Overall length', 'Overall length A', 'Length', 'Overall length A']) {
+    const g = p.geometry[name]
+    if (g && g.inches > 0) return g.inches
+  }
+  return must(undefined, `no overall length for ${p.id}`) as never
+}
+
+/** The silhouette taken straight from the model's vertices: the widest point along its length, station by station. */
+function profileFromGlb(positions: Float32Array, lengthIn: number): { profile: [number, number][]; acrossCorners: number } {
+  const bins = 96
+  const width = new Float32Array(bins)
+  for (let i = 0; i < positions.length; i += 3) {
+    const b = Math.min(bins - 1, Math.max(0, Math.floor(((positions[i]! / INCH + lengthIn / 2) / lengthIn) * bins)))
+    width[b] = Math.max(width[b]!, Math.hypot(positions[i + 1]!, positions[i + 2]!) / INCH)
+  }
+  // stations with no vertex take the width of their neighbour, so the outline has no gaps
+  for (let i = 1; i < bins; i++) if (!width[i]) width[i] = width[i - 1]!
+  for (let i = bins - 2; i >= 0; i--) if (!width[i]) width[i] = width[i + 1]!
+  const profile = Array.from(width, (h, i) => [Math.round(((i + 0.5) / bins) * lengthIn * 10000) / 10000, Math.round(h * 10000) / 10000] as [number, number])
+  return { profile, acrossCorners: Math.round(Math.max(...width) * 200000) / 10000 }
+}
+
 function outlineFor(product: SourceProduct): unknown {
   if (!product.model) return null
+  // a bend has no single axis, so there is no side view to dimension: the page shows its family drawing
+  if (product.familySlug.endsWith('degree-bend')) return null
   const svg = readFileSync(path.join(sourceDir, product.model.svg), 'utf8')
   const lines = frontViewLines(svg)
   if (lines.length < 10) fail(`drawing of ${product.id} has no usable outline`)
@@ -235,10 +266,19 @@ function outlineFor(product: SourceProduct): unknown {
   const minX = Math.min(...xs)
   const maxX = Math.max(...xs)
   const cy = (Math.min(...ys) + Math.max(...ys)) / 2
-  const lengthIn = must(product.geometry['Overall length'], `no overall length for ${product.id}`).inches
+  const lengthIn = modelLength(product)
+  let glb: Float32Array
+  try {
+    glb = glbPositions(path.join(sourceDir, product.model.glb))
+  } catch (error) {
+    fail(String(error))
+  }
   const scale = (maxX - minX) / lengthIn // drawing pixels per inch
   const full = envelope(lines, minX, maxX, cy)
-  if (full.length < 10) fail(`drawing of ${product.id} has an empty silhouette`)
+  if (full.length < 10) {
+    // the side-view drawing gives no silhouette for this part (a plain pipe, a bent tube): take it from the model
+    return { length: lengthIn, ...profileFromGlb(glb, lengthIn), leftFace: faceRadii(glb, 'min'), rightFace: faceRadii(glb, 'max') }
+  }
   const profile = simplify(full, 0.45).map((p) => [
     Math.round(((p.x - minX) / scale) * 10000) / 10000,
     Math.round((p.h / scale) * 10000) / 10000,
@@ -246,9 +286,8 @@ function outlineFor(product: SourceProduct): unknown {
   let leftFace: number[] = []
   let rightFace: number[] = []
   try {
-    const positions = glbPositions(path.join(sourceDir, product.model.glb))
-    leftFace = faceRadii(positions, 'min')
-    rightFace = faceRadii(positions, 'max')
+    leftFace = faceRadii(glb, 'min')
+    rightFace = faceRadii(glb, 'max')
   } catch (error) {
     fail(String(error))
   }
@@ -331,7 +370,8 @@ for (const p of raw.products) {
     copyFileSync(path.join(sourceDir, must(p.model.svg, 'svg')), path.join(target, path.basename(p.model.svg)))
 
     // The public drawing places the catalogue callouts on this outline, so the two must agree.
-    if (isNrb && outline) {
+    // only a part with both catalogue callouts can be checked against them (a pipe nipple is published by OD and ID)
+    if (isNrb && outline && p.dimensions.L && p.dimensions.F && (outline as { profile?: unknown }).profile) {
       const o = outline as { length: number; acrossCorners: number }
       const lIn = parseInch(must(p.dimensions.L, `${p.id}: no L`))
       const fIn = parseInch(must(p.dimensions.F, `${p.id}: no F`))

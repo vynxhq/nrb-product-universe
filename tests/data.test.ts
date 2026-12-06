@@ -114,11 +114,15 @@ describe('every product record', () => {
       expect(record.glb, p.id).toBeTruthy()
       expect(existsSync(path.join(root, 'public', record.glb!)), `${p.id}: ${record.glb}`).toBe(true)
     }
-    expect(withModel).toBe(186)
+    // every configuration has an interactive model
+    expect(withModel).toBe(280)
   })
 
-  it('has a silhouette exactly for the products with a model', () => {
-    expect(products.filter((p) => p.profile).length).toBe(products.filter((p) => p.hasModel).length)
+  it('has a silhouette for every product with a model, except the bends, which have no single axis', () => {
+    const straight = products.filter((p) => p.hasModel && !/bend/.test(p.familySlug))
+    expect(straight.length).toBe(266)
+    expect(products.filter((p) => p.profile).length).toBe(straight.length)
+    expect(new Set(products.filter((p) => p.hasModel && !p.profile).map((p) => p.familySlug))).toEqual(new Set(['90-degree-bend', '45-degree-bend']))
     for (const p of products.filter((x) => x.profile)) {
       expect(p.profile!.length, p.id).toBeGreaterThan(3)
       const xs = p.profile!.map(([x]) => x)

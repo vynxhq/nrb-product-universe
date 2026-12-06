@@ -103,15 +103,19 @@ test('a touch target is large enough on a phone', async ({ page }, testInfo) => 
   expect(small).toEqual([])
 })
 
-test('the 3D model loads when the visitor shows intent, and not before', async ({ page }) => {
+test('the 3D model loads only when the visitor asks for it', async ({ page }) => {
   let models = 0
   page.on('request', (r) => r.url().endsWith('.glb') && models++)
   await page.goto(go('products/adpt-12mp-16mpm/'), { waitUntil: 'networkidle' })
   await expect(page.locator('.stage-poster svg[role="img"]').first()).toBeVisible()
   expect(models, 'no 3D download for a page that is only read').toBe(0)
 
+  // scrolling and moving the pointer over the page must not download anything
   await page.mouse.move(200, 300)
-  await page.mouse.wheel(0, 10)
+  await page.mouse.wheel(0, 300)
+  await page.waitForTimeout(800)
+  expect(models, 'no 3D download for scrolling').toBe(0)
+  await page.getByRole('button', { name: 'View in 3D' }).click()
   await expect(page.locator('.stage-canvas canvas[data-ready="true"]'), 'the model is drawn').toHaveCount(1, { timeout: 30_000 })
   expect(models).toBe(1)
   await expect(page.locator('.stage-tag')).toContainText('Interactive 3D')
@@ -119,7 +123,7 @@ test('the 3D model loads when the visitor shows intent, and not before', async (
 
 test('the 3D view answers its controls', async ({ page }) => {
   await page.goto(go('products/adpt-12mp-16mpm/'), { waitUntil: 'networkidle' })
-  await page.mouse.move(200, 300)
+  await page.getByRole('button', { name: 'View in 3D' }).click()
   await page.waitForFunction(() => document.querySelector('.stage-canvas canvas')?.getAttribute('data-ready') === 'true', null, { timeout: 30_000 })
 
   await page.getByRole('button', { name: 'X-ray' }).click()
@@ -155,12 +159,21 @@ test('the 3D view answers its controls', async ({ page }) => {
   await expect(page.locator('.stage-tag')).toContainText('Life size')
 })
 
-test('a product without a model shows the drawing and no empty 3D area', async ({ page }) => {
-  await page.goto(go('products/nut-04-unf/'), { waitUntil: 'networkidle' })
-  await page.mouse.move(100, 400)
-  await page.waitForTimeout(800)
-  await expect(page.locator('.stage-canvas')).toHaveCount(0)
-  await expect(page.getByRole('button', { name: 'X-ray' })).toHaveCount(0)
+test('every family has a 3D model, and a button on the picture starts it', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'checked once')
+  const data = await (await page.request.get(`${go('')}data/index.json`)).json()
+  const families = data.families.map((f: { slug: string }) => f.slug)
+  // one product from every family, read from the published index
+  const rows = (data.products as unknown[][]).filter((r) => r[12] === 1)
+  expect(rows.length, 'configurations with a 3D model').toBe((data.products as unknown[]).length)
+  for (const slug of families) {
+    const id = String(rows.find((r) => r[2] === slug)![0])
+    await page.goto(`${go('')}products/${id}/`, { waitUntil: 'networkidle' })
+    await expect(page.getByRole('button', { name: 'View in 3D' }), slug).toBeVisible()
+  }
+  // a round part shows circles at its end, not a hexagon
+  await page.goto(go('products/p-nipp-6hp-l-up-to-60k/'), { waitUntil: 'networkidle' })
+  await expect(page.locator('.stage-poster svg[role="img"] polygon')).toHaveCount(0)
 })
 
 test('the catalogue works offline once it has been opened', async ({ browser }) => {

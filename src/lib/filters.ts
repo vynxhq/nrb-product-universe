@@ -4,7 +4,7 @@ import { normalisePartNumber } from './decoder'
 import { compareProducts, products, THREAD_ORDER } from './products'
 import { inchTextOfDash } from './base'
 
-export type FacetKey = 'f' | 's' | 't' | 'e' | 'p' | 'm' | 'd'
+export type FacetKey = 'f' | 's' | 't' | 'e' | 'p' | 'm' | 'd' | 'g'
 
 export interface Filters {
   /** Families, by slug. */
@@ -21,9 +21,11 @@ export interface Filters {
   m: string[]
   /** Only products whose dimensions NRB's own catalogue publishes. */
   d: boolean
+  /** Only products with an interactive 3D model. */
+  g: boolean
 }
 
-export const EMPTY_FILTERS: Filters = { f: [], s: [], t: [], e: [], p: [], m: [], d: false }
+export const EMPTY_FILTERS: Filters = { f: [], s: [], t: [], e: [], p: [], m: [], d: false, g: false }
 
 export type SortKey = 'family' | 'pn' | 'size' | 'pressure'
 
@@ -49,6 +51,7 @@ export function parseFilters(sp: URLSearchParams): Filters {
     p: list(sp, 'p').map(Number).filter((n) => Number.isFinite(n)),
     m: list(sp, 'm'),
     d: sp.get('d') === '1',
+    g: sp.get('g') === '1',
   }
 }
 
@@ -65,6 +68,7 @@ export function toSearchParams(filters: Filters, query = '', sort: SortKey = 'fa
   put('p', filters.p)
   put('m', filters.m)
   if (filters.d) sp.set('d', '1')
+  if (filters.g) sp.set('g', '1')
   if (query.trim()) sp.set('q', query.trim())
   if (sort !== 'family') sp.set('sort', sort)
   if (unit) sp.set('u', unit)
@@ -72,7 +76,7 @@ export function toSearchParams(filters: Filters, query = '', sort: SortKey = 'fa
 }
 
 export function activeFilterCount(filters: Filters): number {
-  return filters.f.length + filters.s.length + filters.t.length + filters.e.length + filters.p.length + filters.m.length + (filters.d ? 1 : 0)
+  return filters.f.length + filters.s.length + filters.t.length + filters.e.length + filters.p.length + filters.m.length + (filters.d ? 1 : 0) + (filters.g ? 1 : 0)
 }
 
 function matches(p: Summary, f: Filters): boolean {
@@ -83,6 +87,7 @@ function matches(p: Summary, f: Filters): boolean {
   if (f.p.length && !f.p.includes(p.psi)) return false
   if (f.m.length && !p.materials.some((m) => f.m.includes(m))) return false
   if (f.d && !p.confirmed) return false
+  if (f.g && !p.hasModel) return false
   return true
 }
 
@@ -94,8 +99,8 @@ export function applyFilters(list: Summary[], f: Filters): Summary[] {
 export function facetCounts(list: Summary[], f: Filters, facet: FacetKey): Map<string, number> {
   const counts = new Map<string, number>()
   // a switch has one value: the count is how many products pass with it on, whatever its current position
-  if (facet === 'd') {
-    counts.set('1', applyFilters(list, { ...f, d: true }).length)
+  if (facet === 'd' || facet === 'g') {
+    counts.set('1', applyFilters(list, { ...f, [facet]: true }).length)
     return counts
   }
   const others: Filters = { ...f, [facet]: [] }

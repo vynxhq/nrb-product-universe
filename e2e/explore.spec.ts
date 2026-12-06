@@ -70,10 +70,13 @@ test('catalogue: a filter link reproduces the view, with the right count', async
 test('catalogue: filters combine and count what each choice would give', async ({ page }) => {
   await page.goto(go('catalogue/?f=adaptor'), { waitUntil: 'networkidle' })
   await expect(page.locator('.result-line')).toContainText('Showing 90 of 280')
-  // add a pressure filter through the address bar and read the result
+  // add a pressure filter through the address bar and read the result.
+  // The pre-rendered page holds the unfiltered catalogue and the filters apply once it has hydrated, so
+  // wait for the filtered count instead of reading whatever is on screen at the first moment.
   await page.goto(go('catalogue/?f=adaptor&p=10000'), { waitUntil: 'networkidle' })
-  const line = await page.locator('.result-line').innerText()
-  const shown = Number(line.match(/Showing (\d+)/)![1])
+  const shownNow = async () => Number((await page.locator('.result-line').innerText()).match(/Showing (\d+)/)![1])
+  await expect.poll(shownNow, { timeout: 15_000 }).toBeLessThan(90)
+  const shown = await shownNow()
   expect(shown).toBeGreaterThan(0)
   expect(shown).toBeLessThan(90)
   expect(await productLinks(page).count()).toBe(shown)
@@ -175,13 +178,13 @@ test('product page: drawing, specification, compatible parts and enquiry buttons
   await expect(whatsapp).toHaveAttribute('href', /^https:\/\/wa\.me\/919320430030\?text=/)
 })
 
-test('product page: a product without a 3D model still has a complete page', async ({ page }) => {
-  await page.goto(go('products/nut-04-unf/'), { waitUntil: 'networkidle' })
-  await expect(page.locator('h1')).toContainText('NUT-04-UNF')
+test('product page: a bend, which has no side view to dimension, still has a complete page', async ({ page }) => {
+  await page.goto(go('products/bend-90-04/'), { waitUntil: 'networkidle' })
+  await expect(page.locator('h1')).toContainText('BEND-90-04')
   await expect(page.locator('.stage-tag').getByText('Schematic, not to scale')).toBeVisible()
-  await expect(page.getByRole('img', { name: 'Schematic drawing of a jic nut, not to scale' }).first()).toBeVisible()
+  await expect(page.getByRole('img', { name: 'Schematic drawing of a 90 degree bend, not to scale' }).first()).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Specification' })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Email' }).first()).toHaveAttribute('href', /NUT-04-UNF/)
+  await expect(page.getByRole('link', { name: 'Email' }).first()).toHaveAttribute('href', /BEND-90-04/)
 })
 
 test('product page: dimensions and life size switch on and off', async ({ page }) => {

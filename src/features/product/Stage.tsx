@@ -1,6 +1,5 @@
 import { Component, lazy, memo, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Icon } from '../../components/Icons'
-import { useIntent } from '../../lib/hooks'
 import { withBase } from '../../lib/base'
 import { outlineFromSummary } from '../../lib/products'
 import type { Product, Summary, Unit } from '../../lib/types'
@@ -44,17 +43,19 @@ export interface StageProps {
 
 /** Enough to draw the true outline before the full record arrives. */
 function drawingOf(summary: Summary, product: Product | null): Drawing {
-  if (product) return product
+  // the dimensions the page shows (NRB's value, else the product's own parameter) decide the form of the end view
+  if (product) return { ...product, dimensions: summary.dims }
   const outline = outlineFromSummary(summary)
   return { outline, familySlug: summary.familySlug, dimensions: summary.dims, ends: summary.ends, partNumber: summary.partNumber }
 }
 
 /**
- * The picture of a part. The drawing is there at once; the 3D model loads when the visitor shows intent
- * (pointer, touch, scroll or key), only if a model exists and the device can draw it.
+ * The picture of a part. The drawing is there at once; the 3D model loads when the visitor chooses
+ * "View in 3D", only if a model exists and the device can draw it.
  */
 export const Stage = memo(function Stage({ summary, product, unit, compact }: StageProps) {
-  const intent = useIntent()
+  // the view starts when the visitor asks for it: a scroll or a pointer passing over the page is not a request
+  const [asked, setAsked] = useState(false)
   const art = useRef<HTMLDivElement>(null)
   const [finish, setFinish] = useState<'steel' | 'brass'>('steel')
   const [xray, setXray] = useState(false)
@@ -77,7 +78,7 @@ export const Stage = memo(function Stage({ summary, product, unit, compact }: St
 
   const glb = product?.glb ?? null
   const canBrass = summary.materials.some((m) => /brass/i.test(m))
-  const show3D = Boolean(glb) && intent && !failed && !limits.saveData && limits.webgl
+  const show3D = Boolean(glb) && asked && !failed && !limits.saveData && limits.webgl
   const drawing = useMemo(() => drawingOf(summary, product), [summary, product])
   const hasOutline = Boolean(drawing.outline)
 
@@ -103,7 +104,7 @@ export const Stage = memo(function Stage({ summary, product, unit, compact }: St
     return `intent://arvr.google.com/scene-viewer/1.2?file=${file}&mode=ar_only&title=${encodeURIComponent(summary.partNumber)}#Intent;scheme=https;package=com.google.ar.core;action=android.intent.action.VIEW;end;`
   }, [glb, summary.partNumber])
 
-  const hint = ready ? 'Drag to rotate · pinch or scroll to zoom · arrow keys turn it' : show3D ? 'Loading the 3D model…' : glb && !failed && !limits.saveData && limits.webgl ? 'Move, tap or scroll to load the 3D model' : limits.saveData ? 'Data saver is on: showing the drawing' : glb && !limits.webgl ? 'This device cannot draw 3D: showing the drawing' : null
+  const hint = ready ? 'Drag to rotate · pinch or scroll to zoom · arrow keys turn it' : show3D ? 'Loading the 3D model…' : limits.saveData ? 'Data saver is on: showing the drawing' : glb && !limits.webgl ? 'This device cannot draw 3D: showing the drawing' : null
 
   return (
     <figure className="stage" style={{ margin: 0, minWidth: 0 }}>
@@ -136,7 +137,17 @@ export const Stage = memo(function Stage({ summary, product, unit, compact }: St
           <span className="badge">{hasOutline ? (ready ? 'Interactive 3D' : 'Dimensioned drawing') : 'Schematic, not to scale'}</span>
           {life && <span className="badge badge-accent">Life size</span>}
           {explode && show3D && <span className="badge badge-accent">Exploded</span>}
+          {product && !product.review.specificationConfirmedByNrb && (
+            <span className="badge" title={`The form of the part to its ${product.sources.dimensionSource.toLowerCase()} dimensions, pending NRB's confirmation`}>
+              Approximate model
+            </span>
+          )}
         </div>
+        {glb && !show3D && !failed && !limits.saveData && limits.webgl && (
+          <button type="button" className="btn btn-primary stage-3d" onClick={() => setAsked(true)}>
+            <Icon name="cube" size={18} /> View in 3D
+          </button>
+        )}
         {hint && (
           <span className="stage-hint" data-hidden={ready}>
             {hint}
@@ -155,17 +166,17 @@ export const Stage = memo(function Stage({ summary, product, unit, compact }: St
               </button>
             )}
           </div>
-          {show3D && (
+          {glb && (
             <>
               <div className="seg">
-                <button type="button" aria-pressed={xray} onClick={() => setXray((v) => !v)}>
+                <button type="button" aria-pressed={xray} onClick={() => setXray((v) => !v)} disabled={!show3D}>
                   X-ray
                 </button>
-                <button type="button" aria-pressed={explode} onClick={toggleExplode} disabled={life}>
+                <button type="button" aria-pressed={explode} onClick={toggleExplode} disabled={life || !show3D}>
                   Explode
                 </button>
               </div>
-              <button type="button" className="btn btn-sm" onClick={newView}>
+              <button type="button" className="btn btn-sm" onClick={newView} disabled={!show3D}>
                 <Icon name="reset" size={16} /> Reset
               </button>
             </>

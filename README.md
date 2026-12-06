@@ -32,10 +32,23 @@ and `CHROME_PATH`.
 |---|---|
 | `site.config.ts` | Every value that needs a decision before launch. Start here. |
 | `webapp-data/` | The pipeline's output: `products.json` and the 3D models. The only source of product facts. |
+| `public/models/` | The 3D models the site serves, copied from `webapp-data` by `prepare:data`. |
 | `scripts/prepare-data.ts` | Turns `products.json` into what the site reads. Run by `build` and `dev`. |
 | `scripts/build.mjs` | Builds the app and renders every page to its own HTML file. |
 | `src/` | The app. Pages in `src/pages`, features in `src/features`, pure logic in `src/lib`. |
 | `tests/`, `e2e/` | Unit tests (Vitest) and end-to-end tests (Playwright). |
+
+## The 3D models
+
+Every one of the 280 configurations has an interactive model, built from the dimensions held for it. The
+models for Adaptor, Male Connector and Female Connector were generated from NRB's own F and L; the others are
+representative shapes built from the rest of the parameters (NRB's catalogue where it has the value, else the
+Parker reference, standard references and inference). A product page says **Approximate model** wherever its
+dimensions are not from NRB's catalogue. The Excel workbook prepared for NRB lists the source and confidence of
+every parameter.
+
+Models are generated outside this repository (`gen_forma.py` and `gen_forma_more.py` in the project's work
+folder) into `Forma Pilot`, then exported into `webapp-data` by `export_webapp_data.py`.
 
 ## Changing the site
 

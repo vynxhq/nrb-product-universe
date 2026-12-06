@@ -148,7 +148,7 @@ const ProductView = memo(function ProductView({ summary, product, full, unit, re
   const dims = (key: 'F' | 'L' | 'OD' | 'ID') => formatCatalogueLength(summary.dims[key], unit) ?? '—'
   const pressure = formatPressure(summary, unit)
   const inList = lines.filter((l) => l.productId === summary.id)
-  const drawingProduct = product
+  const drawingProduct = useMemo(() => (full ? { ...(product as Product), dimensions: summary.dims } : (product as Drawing)), [product, full, summary.dims])
 
   return (
     <main id="main" tabIndex={-1} className="wrap page stack-l fade-in">

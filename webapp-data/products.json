@@ -145,7 +145,11 @@
     "lowConfidenceParameters": [],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/jic-nut/NUT_04_UNF.glb",
+    "png": "models/jic-nut/NUT_04_UNF.png",
+    "svg": "models/jic-nut/NUT_04_UNF.svg"
+   }
   },
   {
    "id": "nut-05-unf",
@@ -233,7 +237,11 @@
     "lowConfidenceParameters": [],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/jic-nut/NUT_05_UNF.glb",
+    "png": "models/jic-nut/NUT_05_UNF.png",
+    "svg": "models/jic-nut/NUT_05_UNF.svg"
+   }
   },
   {
    "id": "nut-06-unf",
@@ -321,7 +329,11 @@
     "lowConfidenceParameters": [],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/jic-nut/NUT_06_UNF.glb",
+    "png": "models/jic-nut/NUT_06_UNF.png",
+    "svg": "models/jic-nut/NUT_06_UNF.svg"
+   }
   },
   {
    "id": "nut-08-unf",
@@ -409,7 +421,11 @@
     "lowConfidenceParameters": [],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/jic-nut/NUT_08_UNF.glb",
+    "png": "models/jic-nut/NUT_08_UNF.png",
+    "svg": "models/jic-nut/NUT_08_UNF.svg"
+   }
   },
   {
    "id": "nut-10-unf",
@@ -497,7 +513,11 @@
     "lowConfidenceParameters": [],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/jic-nut/NUT_10_UNF.glb",
+    "png": "models/jic-nut/NUT_10_UNF.png",
+    "svg": "models/jic-nut/NUT_10_UNF.svg"
+   }
   },
   {
    "id": "nut-12-unf",
@@ -585,7 +605,11 @@
     "lowConfidenceParameters": [],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/jic-nut/NUT_12_UNF.glb",
+    "png": "models/jic-nut/NUT_12_UNF.png",
+    "svg": "models/jic-nut/NUT_12_UNF.svg"
+   }
   },
   {
    "id": "nut-16-unf",
@@ -673,7 +697,11 @@
     "lowConfidenceParameters": [],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/jic-nut/NUT_16_UNF.glb",
+    "png": "models/jic-nut/NUT_16_UNF.png",
+    "svg": "models/jic-nut/NUT_16_UNF.svg"
+   }
   },
   {
    "id": "nut-20-unf",
@@ -761,7 +789,11 @@
     "lowConfidenceParameters": [],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/jic-nut/NUT_20_UNF.glb",
+    "png": "models/jic-nut/NUT_20_UNF.png",
+    "svg": "models/jic-nut/NUT_20_UNF.svg"
+   }
   },
   {
    "id": "nut-02-bspp",
@@ -861,7 +893,11 @@
     ],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/jic-nut/NUT_02_BSPP.glb",
+    "png": "models/jic-nut/NUT_02_BSPP.png",
+    "svg": "models/jic-nut/NUT_02_BSPP.svg"
+   }
   },
   {
    "id": "nut-04-bspp",
@@ -960,7 +996,11 @@
     ],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/jic-nut/NUT_04_BSPP.glb",
+    "png": "models/jic-nut/NUT_04_BSPP.png",
+    "svg": "models/jic-nut/NUT_04_BSPP.svg"
+   }
   },
   {
    "id": "nut-06-bspp",
@@ -1059,7 +1099,11 @@
     ],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/jic-nut/NUT_06_BSPP.glb",
+    "png": "models/jic-nut/NUT_06_BSPP.png",
+    "svg": "models/jic-nut/NUT_06_BSPP.svg"
+   }
   },
   {
    "id": "nut-08-bspp",
@@ -1158,7 +1202,11 @@
     ],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/jic-nut/NUT_08_BSPP.glb",
+    "png": "models/jic-nut/NUT_08_BSPP.png",
+    "svg": "models/jic-nut/NUT_08_BSPP.svg"
+   }
   },
   {
    "id": "nut-12-bspp",
@@ -1257,7 +1305,11 @@
     ],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/jic-nut/NUT_12_BSPP.glb",
+    "png": "models/jic-nut/NUT_12_BSPP.png",
+    "svg": "models/jic-nut/NUT_12_BSPP.svg"
+   }
   },
   {
    "id": "nut-16-bspp",
@@ -1356,7 +1408,11 @@
     ],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/jic-nut/NUT_16_BSPP.glb",
+    "png": "models/jic-nut/NUT_16_BSPP.png",
+    "svg": "models/jic-nut/NUT_16_BSPP.svg"
+   }
   },
   {
    "id": "nut-20-bspp",
@@ -1458,7 +1514,11 @@
     ],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/jic-nut/NUT_20_BSPP.glb",
+    "png": "models/jic-nut/NUT_20_BSPP.png",
+    "svg": "models/jic-nut/NUT_20_BSPP.svg"
+   }
   },
   {
    "id": "nut-24-bspp",
@@ -1560,7 +1620,11 @@
     ],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/jic-nut/NUT_24_BSPP.glb",
+    "png": "models/jic-nut/NUT_24_BSPP.png",
+    "svg": "models/jic-nut/NUT_24_BSPP.svg"
+   }
   },
   {
    "id": "nut-32-bspp",
@@ -1662,7 +1726,11 @@
     ],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/jic-nut/NUT_32_BSPP.glb",
+    "png": "models/jic-nut/NUT_32_BSPP.png",
+    "svg": "models/jic-nut/NUT_32_BSPP.svg"
+   }
   },
   {
    "id": "insert-04-unf",
@@ -1770,7 +1838,11 @@
     ],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/jic-insert/INSERT_04_UNF.glb",
+    "png": "models/jic-insert/INSERT_04_UNF.png",
+    "svg": "models/jic-insert/INSERT_04_UNF.svg"
+   }
   },
   {
    "id": "insert-05-unf",
@@ -1878,7 +1950,11 @@
     ],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/jic-insert/INSERT_05_UNF.glb",
+    "png": "models/jic-insert/INSERT_05_UNF.png",
+    "svg": "models/jic-insert/INSERT_05_UNF.svg"
+   }
   },
   {
    "id": "insert-06-unf",
@@ -1986,7 +2062,11 @@
     ],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/jic-insert/INSERT_06_UNF.glb",
+    "png": "models/jic-insert/INSERT_06_UNF.png",
+    "svg": "models/jic-insert/INSERT_06_UNF.svg"
+   }
   },
   {
    "id": "insert-08-unf",
@@ -2094,7 +2174,11 @@
     ],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/jic-insert/INSERT_08_UNF.glb",
+    "png": "models/jic-insert/INSERT_08_UNF.png",
+    "svg": "models/jic-insert/INSERT_08_UNF.svg"
+   }
   },
   {
    "id": "insert-10-unf",
@@ -2202,7 +2286,11 @@
     ],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/jic-insert/INSERT_10_UNF.glb",
+    "png": "models/jic-insert/INSERT_10_UNF.png",
+    "svg": "models/jic-insert/INSERT_10_UNF.svg"
+   }
   },
   {
    "id": "insert-12-unf",
@@ -2310,7 +2398,11 @@
     ],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/jic-insert/INSERT_12_UNF.glb",
+    "png": "models/jic-insert/INSERT_12_UNF.png",
+    "svg": "models/jic-insert/INSERT_12_UNF.svg"
+   }
   },
   {
    "id": "insert-16-unf",
@@ -2418,7 +2510,11 @@
     ],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/jic-insert/INSERT_16_UNF.glb",
+    "png": "models/jic-insert/INSERT_16_UNF.png",
+    "svg": "models/jic-insert/INSERT_16_UNF.svg"
+   }
   },
   {
    "id": "insert-20-unf",
@@ -2526,7 +2622,11 @@
     ],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/jic-insert/INSERT_20_UNF.glb",
+    "png": "models/jic-insert/INSERT_20_UNF.png",
+    "svg": "models/jic-insert/INSERT_20_UNF.svg"
+   }
   },
   {
    "id": "insert-02-bspp",
@@ -2625,7 +2725,11 @@
     ],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/jic-insert/INSERT_02_BSPP.glb",
+    "png": "models/jic-insert/INSERT_02_BSPP.png",
+    "svg": "models/jic-insert/INSERT_02_BSPP.svg"
+   }
   },
   {
    "id": "insert-04-bspp",
@@ -2724,7 +2828,11 @@
     ],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/jic-insert/INSERT_04_BSPP.glb",
+    "png": "models/jic-insert/INSERT_04_BSPP.png",
+    "svg": "models/jic-insert/INSERT_04_BSPP.svg"
+   }
   },
   {
    "id": "insert-06-bspp",
@@ -2823,7 +2931,11 @@
     ],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/jic-insert/INSERT_06_BSPP.glb",
+    "png": "models/jic-insert/INSERT_06_BSPP.png",
+    "svg": "models/jic-insert/INSERT_06_BSPP.svg"
+   }
   },
   {
    "id": "insert-08-bspp",
@@ -2922,7 +3034,11 @@
     ],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/jic-insert/INSERT_08_BSPP.glb",
+    "png": "models/jic-insert/INSERT_08_BSPP.png",
+    "svg": "models/jic-insert/INSERT_08_BSPP.svg"
+   }
   },
   {
    "id": "insert-12-bspp",
@@ -3021,7 +3137,11 @@
     ],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/jic-insert/INSERT_12_BSPP.glb",
+    "png": "models/jic-insert/INSERT_12_BSPP.png",
+    "svg": "models/jic-insert/INSERT_12_BSPP.svg"
+   }
   },
   {
    "id": "insert-16-bspp",
@@ -3120,7 +3240,11 @@
     ],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/jic-insert/INSERT_16_BSPP.glb",
+    "png": "models/jic-insert/INSERT_16_BSPP.png",
+    "svg": "models/jic-insert/INSERT_16_BSPP.svg"
+   }
   },
   {
    "id": "insert-20-bspp",
@@ -3220,7 +3344,11 @@
     ],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/jic-insert/INSERT_20_BSPP.glb",
+    "png": "models/jic-insert/INSERT_20_BSPP.png",
+    "svg": "models/jic-insert/INSERT_20_BSPP.svg"
+   }
   },
   {
    "id": "insert-24-bspp",
@@ -3320,7 +3448,11 @@
     ],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/jic-insert/INSERT_24_BSPP.glb",
+    "png": "models/jic-insert/INSERT_24_BSPP.png",
+    "svg": "models/jic-insert/INSERT_24_BSPP.svg"
+   }
   },
   {
    "id": "insert-32-bspp",
@@ -3420,7 +3552,11 @@
     ],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/jic-insert/INSERT_32_BSPP.glb",
+    "png": "models/jic-insert/INSERT_32_BSPP.png",
+    "svg": "models/jic-insert/INSERT_32_BSPP.svg"
+   }
   },
   {
    "id": "ferrule-04-sb",
@@ -3490,7 +3626,11 @@
     "lowConfidenceParameters": [],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/ferrule-collar/FERRULE_04_SB.glb",
+    "png": "models/ferrule-collar/FERRULE_04_SB.png",
+    "svg": "models/ferrule-collar/FERRULE_04_SB.svg"
+   }
   },
   {
    "id": "ferrule-05-sb",
@@ -3560,7 +3700,11 @@
     "lowConfidenceParameters": [],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/ferrule-collar/FERRULE_05_SB.glb",
+    "png": "models/ferrule-collar/FERRULE_05_SB.png",
+    "svg": "models/ferrule-collar/FERRULE_05_SB.svg"
+   }
   },
   {
    "id": "ferrule-06-sb",
@@ -3630,7 +3774,11 @@
     "lowConfidenceParameters": [],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/ferrule-collar/FERRULE_06_SB.glb",
+    "png": "models/ferrule-collar/FERRULE_06_SB.png",
+    "svg": "models/ferrule-collar/FERRULE_06_SB.svg"
+   }
   },
   {
    "id": "ferrule-08-sb",
@@ -3700,7 +3848,11 @@
     "lowConfidenceParameters": [],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/ferrule-collar/FERRULE_08_SB.glb",
+    "png": "models/ferrule-collar/FERRULE_08_SB.png",
+    "svg": "models/ferrule-collar/FERRULE_08_SB.svg"
+   }
   },
   {
    "id": "ferrule-10-sb",
@@ -3770,7 +3922,11 @@
     "lowConfidenceParameters": [],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/ferrule-collar/FERRULE_10_SB.glb",
+    "png": "models/ferrule-collar/FERRULE_10_SB.png",
+    "svg": "models/ferrule-collar/FERRULE_10_SB.svg"
+   }
   },
   {
    "id": "ferrule-12-sb",
@@ -3840,7 +3996,11 @@
     "lowConfidenceParameters": [],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/ferrule-collar/FERRULE_12_SB.glb",
+    "png": "models/ferrule-collar/FERRULE_12_SB.png",
+    "svg": "models/ferrule-collar/FERRULE_12_SB.svg"
+   }
   },
   {
    "id": "ferrule-16-sb",
@@ -3910,7 +4070,11 @@
     "lowConfidenceParameters": [],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/ferrule-collar/FERRULE_16_SB.glb",
+    "png": "models/ferrule-collar/FERRULE_16_SB.png",
+    "svg": "models/ferrule-collar/FERRULE_16_SB.svg"
+   }
   },
   {
    "id": "ferrule-20-sb",
@@ -3980,7 +4144,11 @@
     "lowConfidenceParameters": [],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/ferrule-collar/FERRULE_20_SB.glb",
+    "png": "models/ferrule-collar/FERRULE_20_SB.png",
+    "svg": "models/ferrule-collar/FERRULE_20_SB.svg"
+   }
   },
   {
    "id": "ferrule-05-gr",
@@ -4050,7 +4218,11 @@
     "lowConfidenceParameters": [],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/ferrule-collar/FERRULE_05_GR.glb",
+    "png": "models/ferrule-collar/FERRULE_05_GR.png",
+    "svg": "models/ferrule-collar/FERRULE_05_GR.svg"
+   }
   },
   {
    "id": "ferrule-06-gr",
@@ -4120,7 +4292,11 @@
     "lowConfidenceParameters": [],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/ferrule-collar/FERRULE_06_GR.glb",
+    "png": "models/ferrule-collar/FERRULE_06_GR.png",
+    "svg": "models/ferrule-collar/FERRULE_06_GR.svg"
+   }
   },
   {
    "id": "ferrule-08-gr",
@@ -4190,7 +4366,11 @@
     "lowConfidenceParameters": [],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/ferrule-collar/FERRULE_08_GR.glb",
+    "png": "models/ferrule-collar/FERRULE_08_GR.png",
+    "svg": "models/ferrule-collar/FERRULE_08_GR.svg"
+   }
   },
   {
    "id": "ferrule-10-gr",
@@ -4260,7 +4440,11 @@
     "lowConfidenceParameters": [],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/ferrule-collar/FERRULE_10_GR.glb",
+    "png": "models/ferrule-collar/FERRULE_10_GR.png",
+    "svg": "models/ferrule-collar/FERRULE_10_GR.svg"
+   }
   },
   {
    "id": "ferrule-12-gr",
@@ -4330,7 +4514,11 @@
     "lowConfidenceParameters": [],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/ferrule-collar/FERRULE_12_GR.glb",
+    "png": "models/ferrule-collar/FERRULE_12_GR.png",
+    "svg": "models/ferrule-collar/FERRULE_12_GR.svg"
+   }
   },
   {
    "id": "ferrule-16-gr",
@@ -4400,7 +4588,11 @@
     "lowConfidenceParameters": [],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/ferrule-collar/FERRULE_16_GR.glb",
+    "png": "models/ferrule-collar/FERRULE_16_GR.png",
+    "svg": "models/ferrule-collar/FERRULE_16_GR.svg"
+   }
   },
   {
    "id": "ferrule-20-gr",
@@ -4470,7 +4662,11 @@
     "lowConfidenceParameters": [],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/ferrule-collar/FERRULE_20_GR.glb",
+    "png": "models/ferrule-collar/FERRULE_20_GR.png",
+    "svg": "models/ferrule-collar/FERRULE_20_GR.svg"
+   }
   },
   {
    "id": "ferrule-24-gr",
@@ -4542,7 +4738,11 @@
     ],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/ferrule-collar/FERRULE_24_GR.glb",
+    "png": "models/ferrule-collar/FERRULE_24_GR.png",
+    "svg": "models/ferrule-collar/FERRULE_24_GR.svg"
+   }
   },
   {
    "id": "ferrule-32-gr",
@@ -4614,7 +4814,11 @@
     ],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/ferrule-collar/FERRULE_32_GR.glb",
+    "png": "models/ferrule-collar/FERRULE_32_GR.png",
+    "svg": "models/ferrule-collar/FERRULE_32_GR.svg"
+   }
   },
   {
    "id": "ste-04",
@@ -4720,7 +4924,11 @@
     ],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/steel-tube-end/STE_04.glb",
+    "png": "models/steel-tube-end/STE_04.png",
+    "svg": "models/steel-tube-end/STE_04.svg"
+   }
   },
   {
    "id": "ste-06",
@@ -4826,7 +5034,11 @@
     ],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/steel-tube-end/STE_06.glb",
+    "png": "models/steel-tube-end/STE_06.png",
+    "svg": "models/steel-tube-end/STE_06.svg"
+   }
   },
   {
    "id": "ste-08",
@@ -4932,7 +5144,11 @@
     ],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/steel-tube-end/STE_08.glb",
+    "png": "models/steel-tube-end/STE_08.png",
+    "svg": "models/steel-tube-end/STE_08.svg"
+   }
   },
   {
    "id": "ste-12",
@@ -5038,7 +5254,11 @@
     ],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/steel-tube-end/STE_12.glb",
+    "png": "models/steel-tube-end/STE_12.png",
+    "svg": "models/steel-tube-end/STE_12.svg"
+   }
   },
   {
    "id": "ste-16",
@@ -5144,7 +5364,11 @@
     ],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/steel-tube-end/STE_16.glb",
+    "png": "models/steel-tube-end/STE_16.png",
+    "svg": "models/steel-tube-end/STE_16.svg"
+   }
   },
   {
    "id": "male-insert-04-npt",
@@ -5232,7 +5456,11 @@
     "lowConfidenceParameters": [],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/male-insert/MALE_INSERT_04_NPT.glb",
+    "png": "models/male-insert/MALE_INSERT_04_NPT.png",
+    "svg": "models/male-insert/MALE_INSERT_04_NPT.svg"
+   }
   },
   {
    "id": "male-insert-06-npt",
@@ -5320,7 +5548,11 @@
     "lowConfidenceParameters": [],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/male-insert/MALE_INSERT_06_NPT.glb",
+    "png": "models/male-insert/MALE_INSERT_06_NPT.png",
+    "svg": "models/male-insert/MALE_INSERT_06_NPT.svg"
+   }
   },
   {
    "id": "male-insert-08-npt",
@@ -5408,7 +5640,11 @@
     "lowConfidenceParameters": [],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/male-insert/MALE_INSERT_08_NPT.glb",
+    "png": "models/male-insert/MALE_INSERT_08_NPT.png",
+    "svg": "models/male-insert/MALE_INSERT_08_NPT.svg"
+   }
   },
   {
    "id": "male-insert-12-npt",
@@ -5496,7 +5732,11 @@
     "lowConfidenceParameters": [],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/male-insert/MALE_INSERT_12_NPT.glb",
+    "png": "models/male-insert/MALE_INSERT_12_NPT.png",
+    "svg": "models/male-insert/MALE_INSERT_12_NPT.svg"
+   }
   },
   {
    "id": "male-insert-16-npt",
@@ -5584,7 +5824,11 @@
     "lowConfidenceParameters": [],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/male-insert/MALE_INSERT_16_NPT.glb",
+    "png": "models/male-insert/MALE_INSERT_16_NPT.png",
+    "svg": "models/male-insert/MALE_INSERT_16_NPT.svg"
+   }
   },
   {
    "id": "male-insert-20-npt",
@@ -5672,7 +5916,11 @@
     "lowConfidenceParameters": [],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/male-insert/MALE_INSERT_20_NPT.glb",
+    "png": "models/male-insert/MALE_INSERT_20_NPT.png",
+    "svg": "models/male-insert/MALE_INSERT_20_NPT.svg"
+   }
   },
   {
    "id": "male-insert-04-bsp",
@@ -5760,7 +6008,11 @@
     "lowConfidenceParameters": [],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/male-insert/MALE_INSERT_04_BSP.glb",
+    "png": "models/male-insert/MALE_INSERT_04_BSP.png",
+    "svg": "models/male-insert/MALE_INSERT_04_BSP.svg"
+   }
   },
   {
    "id": "male-insert-06-bsp",
@@ -5848,7 +6100,11 @@
     "lowConfidenceParameters": [],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/male-insert/MALE_INSERT_06_BSP.glb",
+    "png": "models/male-insert/MALE_INSERT_06_BSP.png",
+    "svg": "models/male-insert/MALE_INSERT_06_BSP.svg"
+   }
   },
   {
    "id": "male-insert-08-bsp",
@@ -5936,7 +6192,11 @@
     "lowConfidenceParameters": [],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/male-insert/MALE_INSERT_08_BSP.glb",
+    "png": "models/male-insert/MALE_INSERT_08_BSP.png",
+    "svg": "models/male-insert/MALE_INSERT_08_BSP.svg"
+   }
   },
   {
    "id": "male-insert-10-bsp",
@@ -6024,7 +6284,11 @@
     "lowConfidenceParameters": [],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/male-insert/MALE_INSERT_10_BSP.glb",
+    "png": "models/male-insert/MALE_INSERT_10_BSP.png",
+    "svg": "models/male-insert/MALE_INSERT_10_BSP.svg"
+   }
   },
   {
    "id": "male-insert-12-bsp",
@@ -6112,7 +6376,11 @@
     "lowConfidenceParameters": [],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/male-insert/MALE_INSERT_12_BSP.glb",
+    "png": "models/male-insert/MALE_INSERT_12_BSP.png",
+    "svg": "models/male-insert/MALE_INSERT_12_BSP.svg"
+   }
   },
   {
    "id": "male-insert-16-bsp",
@@ -6200,7 +6468,11 @@
     "lowConfidenceParameters": [],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/male-insert/MALE_INSERT_16_BSP.glb",
+    "png": "models/male-insert/MALE_INSERT_16_BSP.png",
+    "svg": "models/male-insert/MALE_INSERT_16_BSP.svg"
+   }
   },
   {
    "id": "bend-90-04",
@@ -6315,7 +6587,11 @@
     "lowConfidenceParameters": [],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/90-degree-bend/BEND_90_04.glb",
+    "png": "models/90-degree-bend/BEND_90_04.png",
+    "svg": "models/90-degree-bend/BEND_90_04.svg"
+   }
   },
   {
    "id": "bend-90-05",
@@ -6430,7 +6706,11 @@
     "lowConfidenceParameters": [],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/90-degree-bend/BEND_90_05.glb",
+    "png": "models/90-degree-bend/BEND_90_05.png",
+    "svg": "models/90-degree-bend/BEND_90_05.svg"
+   }
   },
   {
    "id": "bend-90-06",
@@ -6545,7 +6825,11 @@
     "lowConfidenceParameters": [],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/90-degree-bend/BEND_90_06.glb",
+    "png": "models/90-degree-bend/BEND_90_06.png",
+    "svg": "models/90-degree-bend/BEND_90_06.svg"
+   }
   },
   {
    "id": "bend-90-08",
@@ -6660,7 +6944,11 @@
     "lowConfidenceParameters": [],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/90-degree-bend/BEND_90_08.glb",
+    "png": "models/90-degree-bend/BEND_90_08.png",
+    "svg": "models/90-degree-bend/BEND_90_08.svg"
+   }
   },
   {
    "id": "bend-90-10",
@@ -6775,7 +7063,11 @@
     "lowConfidenceParameters": [],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/90-degree-bend/BEND_90_10.glb",
+    "png": "models/90-degree-bend/BEND_90_10.png",
+    "svg": "models/90-degree-bend/BEND_90_10.svg"
+   }
   },
   {
    "id": "bend-90-12",
@@ -6890,7 +7182,11 @@
     "lowConfidenceParameters": [],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/90-degree-bend/BEND_90_12.glb",
+    "png": "models/90-degree-bend/BEND_90_12.png",
+    "svg": "models/90-degree-bend/BEND_90_12.svg"
+   }
   },
   {
    "id": "bend-90-16",
@@ -7005,7 +7301,11 @@
     "lowConfidenceParameters": [],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/90-degree-bend/BEND_90_16.glb",
+    "png": "models/90-degree-bend/BEND_90_16.png",
+    "svg": "models/90-degree-bend/BEND_90_16.svg"
+   }
   },
   {
    "id": "bend-45-04",
@@ -7120,7 +7420,11 @@
     "lowConfidenceParameters": [],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/45-degree-bend/BEND_45_04.glb",
+    "png": "models/45-degree-bend/BEND_45_04.png",
+    "svg": "models/45-degree-bend/BEND_45_04.svg"
+   }
   },
   {
    "id": "bend-45-05",
@@ -7235,7 +7539,11 @@
     "lowConfidenceParameters": [],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/45-degree-bend/BEND_45_05.glb",
+    "png": "models/45-degree-bend/BEND_45_05.png",
+    "svg": "models/45-degree-bend/BEND_45_05.svg"
+   }
   },
   {
    "id": "bend-45-06",
@@ -7350,7 +7658,11 @@
     "lowConfidenceParameters": [],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/45-degree-bend/BEND_45_06.glb",
+    "png": "models/45-degree-bend/BEND_45_06.png",
+    "svg": "models/45-degree-bend/BEND_45_06.svg"
+   }
   },
   {
    "id": "bend-45-08",
@@ -7465,7 +7777,11 @@
     "lowConfidenceParameters": [],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/45-degree-bend/BEND_45_08.glb",
+    "png": "models/45-degree-bend/BEND_45_08.png",
+    "svg": "models/45-degree-bend/BEND_45_08.svg"
+   }
   },
   {
    "id": "bend-45-10",
@@ -7580,7 +7896,11 @@
     "lowConfidenceParameters": [],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/45-degree-bend/BEND_45_10.glb",
+    "png": "models/45-degree-bend/BEND_45_10.png",
+    "svg": "models/45-degree-bend/BEND_45_10.svg"
+   }
   },
   {
    "id": "bend-45-12",
@@ -7695,7 +8015,11 @@
     "lowConfidenceParameters": [],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/45-degree-bend/BEND_45_12.glb",
+    "png": "models/45-degree-bend/BEND_45_12.png",
+    "svg": "models/45-degree-bend/BEND_45_12.svg"
+   }
   },
   {
    "id": "bend-45-16",
@@ -7810,7 +8134,11 @@
     "lowConfidenceParameters": [],
     "specificationConfirmedByNrb": false
    },
-   "model": null
+   "model": {
+    "glb": "models/45-degree-bend/BEND_45_16.glb",
+    "png": "models/45-degree-bend/BEND_45_16.png",
+    "svg": "models/45-degree-bend/BEND_45_16.svg"
+   }
   },
   {
    "id": "adpt-4mp-6mpm",
@@ -21838,7 +22166,11 @@
     ],
     "specificationConfirmedByNrb": true
    },
-   "model": null
+   "model": {
+    "glb": "models/pipe-nipple/P_NIPP_4MP_L.glb",
+    "png": "models/pipe-nipple/P_NIPP_4MP_L.png",
+    "svg": "models/pipe-nipple/P_NIPP_4MP_L.svg"
+   }
   },
   {
    "id": "p-nipp-6mp-l-up-to-20k",
@@ -21916,7 +22248,11 @@
     ],
     "specificationConfirmedByNrb": true
    },
-   "model": null
+   "model": {
+    "glb": "models/pipe-nipple/P_NIPP_6MP_L.glb",
+    "png": "models/pipe-nipple/P_NIPP_6MP_L.png",
+    "svg": "models/pipe-nipple/P_NIPP_6MP_L.svg"
+   }
   },
   {
    "id": "p-nipp-9mp-l-up-to-20k",
@@ -21994,7 +22330,11 @@
     ],
     "specificationConfirmedByNrb": true
    },
-   "model": null
+   "model": {
+    "glb": "models/pipe-nipple/P_NIPP_9MP_L.glb",
+    "png": "models/pipe-nipple/P_NIPP_9MP_L.png",
+    "svg": "models/pipe-nipple/P_NIPP_9MP_L.svg"
+   }
   },
   {
    "id": "p-nipp-12mp-l-up-to-10k",
@@ -22072,7 +22412,11 @@
     ],
     "specificationConfirmedByNrb": true
    },
-   "model": null
+   "model": {
+    "glb": "models/pipe-nipple/P_NIPP_12MP_L.glb",
+    "png": "models/pipe-nipple/P_NIPP_12MP_L.png",
+    "svg": "models/pipe-nipple/P_NIPP_12MP_L.svg"
+   }
   },
   {
    "id": "p-nipp-12mp-l-up-to-20k",
@@ -22150,7 +22494,11 @@
     ],
     "specificationConfirmedByNrb": true
    },
-   "model": null
+   "model": {
+    "glb": "models/pipe-nipple/P_NIPP_12MP_L.glb",
+    "png": "models/pipe-nipple/P_NIPP_12MP_L.png",
+    "svg": "models/pipe-nipple/P_NIPP_12MP_L.svg"
+   }
   },
   {
    "id": "p-nipp-16mp-l-up-to-10k",
@@ -22228,7 +22576,11 @@
     ],
     "specificationConfirmedByNrb": true
    },
-   "model": null
+   "model": {
+    "glb": "models/pipe-nipple/P_NIPP_16MP_L.glb",
+    "png": "models/pipe-nipple/P_NIPP_16MP_L.png",
+    "svg": "models/pipe-nipple/P_NIPP_16MP_L.svg"
+   }
   },
   {
    "id": "p-nipp-16mp-l-up-to-20k",
@@ -22306,7 +22658,11 @@
     ],
     "specificationConfirmedByNrb": true
    },
-   "model": null
+   "model": {
+    "glb": "models/pipe-nipple/P_NIPP_16MP_L.glb",
+    "png": "models/pipe-nipple/P_NIPP_16MP_L.png",
+    "svg": "models/pipe-nipple/P_NIPP_16MP_L.svg"
+   }
   },
   {
    "id": "p-nipp-4hp-l-up-to-60k",
@@ -22384,7 +22740,11 @@
     ],
     "specificationConfirmedByNrb": true
    },
-   "model": null
+   "model": {
+    "glb": "models/pipe-nipple/P_NIPP_4HP_L.glb",
+    "png": "models/pipe-nipple/P_NIPP_4HP_L.png",
+    "svg": "models/pipe-nipple/P_NIPP_4HP_L.svg"
+   }
   },
   {
    "id": "p-nipp-6hp-l-up-to-60k",
@@ -22462,7 +22822,11 @@
     ],
     "specificationConfirmedByNrb": true
    },
-   "model": null
+   "model": {
+    "glb": "models/pipe-nipple/P_NIPP_6HP_L.glb",
+    "png": "models/pipe-nipple/P_NIPP_6HP_L.png",
+    "svg": "models/pipe-nipple/P_NIPP_6HP_L.svg"
+   }
   },
   {
    "id": "p-nipp-9hp-l-up-to-60k",
@@ -22540,7 +22904,11 @@
     ],
     "specificationConfirmedByNrb": true
    },
-   "model": null
+   "model": {
+    "glb": "models/pipe-nipple/P_NIPP_9HP_L.glb",
+    "png": "models/pipe-nipple/P_NIPP_9HP_L.png",
+    "svg": "models/pipe-nipple/P_NIPP_9HP_L.svg"
+   }
   },
   {
    "id": "p-nipp-9hp-l-up-to-40k",
@@ -22618,7 +22986,11 @@
     ],
     "specificationConfirmedByNrb": true
    },
-   "model": null
+   "model": {
+    "glb": "models/pipe-nipple/P_NIPP_9HP_L.glb",
+    "png": "models/pipe-nipple/P_NIPP_9HP_L.png",
+    "svg": "models/pipe-nipple/P_NIPP_9HP_L.svg"
+   }
   },
   {
    "id": "p-nipp-16hp-l-up-to-30k",
@@ -22696,7 +23068,11 @@
     ],
     "specificationConfirmedByNrb": true
    },
-   "model": null
+   "model": {
+    "glb": "models/pipe-nipple/P_NIPP_16HP_L.glb",
+    "png": "models/pipe-nipple/P_NIPP_16HP_L.png",
+    "svg": "models/pipe-nipple/P_NIPP_16HP_L.svg"
+   }
   }
  ]
 }

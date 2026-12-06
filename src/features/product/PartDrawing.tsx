@@ -48,6 +48,8 @@ export const PartDrawing = memo(function PartDrawing({ product, unit, detailed =
   const half = Math.max(...profile.map((p) => p[1]))
   const hexRadius = o.acrossCorners / 2 || half
   const acrossFlats = hexRadius * 0.8660254
+  // a part with no hex across flats (a pipe nipple) is round: its end view is circles, not a hexagon
+  const hexagon = Boolean(product.dimensions.F)
 
   if (lifeSize) {
     // one drawing unit is one CSS pixel, and 96 CSS pixels make one inch
@@ -103,7 +105,11 @@ export const PartDrawing = memo(function PartDrawing({ product, unit, detailed =
       )}
       {showEnd && (
         <g>
-          <polygon points={hexPoints} fill="var(--faint)" stroke="currentColor" strokeWidth={1.2} />
+          {hexagon ? (
+            <polygon points={hexPoints} fill="var(--faint)" stroke="currentColor" strokeWidth={1.2} />
+          ) : (
+            <circle cx={ex} cy={ey} r={hexRadius * s2} fill="var(--faint)" stroke="currentColor" strokeWidth={1.2} />
+          )}
           {face.map((d) => (
             <circle key={d} cx={ex} cy={ey} r={(d / 2) * s2} fill="none" stroke="currentColor" strokeWidth={0.9} />
           ))}

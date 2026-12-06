@@ -56,10 +56,10 @@ export default function HomePage() {
                 <span className="v">{families.length}</span>
                 <span className="k">product families</span>
               </div>
-              <div className="stat">
+              <Link className="stat stat-link" to="/catalogue/?g=1" aria-label="See the ${modelled} configurations with a 3D model">
                 <span className="v">{modelled}</span>
                 <span className="k">with a 3D model</span>
-              </div>
+              </Link>
             </div>
             <div className="card card-pad stack" style={{ gap: 8 }}>
               <span className="eyebrow">Try a part number</span>
