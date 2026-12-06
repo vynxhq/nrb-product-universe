@@ -1,0 +1,169 @@
+import { Component, lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Icon } from '../../components/Icons'
+import { useIntent } from '../../lib/hooks'
+import { withBase } from '../../lib/base'
+import { outlineFromSummary } from '../../lib/products'
+import type { Product, Summary, Unit } from '../../lib/types'
+import { PartDrawing } from './PartDrawing'
+
+const Viewer3D = lazy(() => import('./Viewer3D'))
+
+type Drawing = Pick<Product, 'outline' | 'familySlug' | 'dimensions' | 'ends' | 'partNumber'>
+
+function webglAvailable(): boolean {
+  try {
+    const canvas = document.createElement('canvas')
+    return Boolean(canvas.getContext('webgl2') || canvas.getContext('webgl'))
+  } catch {
+    return false
+  }
+}
+
+/** A failing 3D view must not take the page down: the drawing stays. */
+class ViewerBoundary extends Component<{ children: ReactNode; onFail: () => void }, { failed: boolean }> {
+  state = { failed: false }
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+  componentDidCatch() {
+    this.props.onFail()
+  }
+  render() {
+    return this.state.failed ? null : this.props.children
+  }
+}
+
+export interface StageProps {
+  summary: Summary
+  /** Full record when loaded: carries the model path and the end faces. */
+  product: Product | null
+  unit: Unit
+  /** No toolbar: used for small previews. */
+  compact?: boolean
+}
+
+/** Enough to draw the true outline before the full record arrives. */
+function drawingOf(summary: Summary, product: Product | null): Drawing {
+  if (product) return product
+  const outline = outlineFromSummary(summary)
+  return { outline, familySlug: summary.familySlug, dimensions: summary.dims, ends: summary.ends, partNumber: summary.partNumber }
+}
+
+/**
+ * The picture of a part. The drawing is there at once; the 3D model loads when the visitor shows intent
+ * (pointer, touch, scroll or key), only if a model exists and the device can draw it.
+ */
+export function Stage({ summary, product, unit, compact }: StageProps) {
+  const intent = useIntent()
+  const art = useRef<HTMLDivElement>(null)
+  const [finish, setFinish] = useState<'steel' | 'brass'>('steel')
+  const [xray, setXray] = useState(false)
+  const [life, setLife] = useState(false)
+  const [resetKey, setResetKey] = useState(0)
+  const [ready, setReady] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const [limits, setLimits] = useState<{ saveData: boolean; webgl: boolean }>({ saveData: false, webgl: true })
+
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-data: reduce)')
+    const connection = 'connection' in navigator ? (navigator.connection as { saveData?: boolean } | undefined) : undefined
+    const update = () => setLimits({ saveData: mq.matches || connection?.saveData === true, webgl: webglAvailable() })
+    update()
+    mq.addEventListener('change', update)
+    return () => mq.removeEventListener('change', update)
+  }, [])
+
+  const glb = product?.glb ?? null
+  const canBrass = summary.materials.some((m) => /brass/i.test(m))
+  const show3D = Boolean(glb) && intent && !failed && !limits.saveData && limits.webgl
+  const drawing = useMemo(() => drawingOf(summary, product), [summary, product])
+  const hasOutline = Boolean(drawing.outline)
+
+  const toggleLife = () => {
+    setLife((v) => !v)
+    setResetKey((k) => k + 1)
+  }
+
+  // Augmented reality on Android through Scene Viewer; needs the public HTTPS address of the model.
+  const arUrl = useMemo(() => {
+    if (!glb || !/Android/i.test(navigator.userAgent) || window.location.protocol !== 'https:') return null
+    const file = encodeURIComponent(new URL(withBase(glb), window.location.href).href)
+    return `intent://arvr.google.com/scene-viewer/1.2?file=${file}&mode=ar_only&title=${encodeURIComponent(summary.partNumber)}#Intent;scheme=https;package=com.google.ar.core;action=android.intent.action.VIEW;end;`
+  }, [glb, summary.partNumber])
+
+  const hint = ready ? 'Drag to rotate · pinch or scroll to zoom · arrow keys turn it' : show3D ? 'Loading the 3D model…' : glb && !failed && !limits.saveData && limits.webgl ? 'Move, tap or scroll to load the 3D model' : limits.saveData ? 'Data saver is on: showing the drawing' : glb && !limits.webgl ? 'This device cannot draw 3D: showing the drawing' : null
+
+  return (
+    <figure className="stage" style={{ margin: 0, minWidth: 0 }}>
+      <div className="stage-art" ref={art}>
+        <div className="stage-poster">
+          <PartDrawing product={drawing} unit={unit} detailed={false} lifeSize={life && !show3D} />
+        </div>
+        {show3D && glb && (
+          <div className="stage-canvas">
+            <ViewerBoundary onFail={() => setFailed(true)}>
+              <Suspense fallback={<span className="visually-hidden">Loading the 3D model</span>}>
+                <Viewer3D
+                  url={glb}
+                  finish={finish}
+                  xray={xray}
+                  lifeSize={life}
+                  resetKey={resetKey}
+                  label={`3D view of ${summary.partNumber}`}
+                  onReady={() => {
+                    setReady(true)
+                    art.current?.querySelector('canvas')?.setAttribute('data-ready', 'true')
+                  }}
+                />
+              </Suspense>
+            </ViewerBoundary>
+          </div>
+        )}
+        <div className="stage-tag">
+          <span className="badge">{hasOutline ? (ready ? 'Interactive 3D' : 'Dimensioned drawing') : 'Schematic, not to scale'}</span>
+          {life && <span className="badge badge-accent">Life size</span>}
+        </div>
+        {hint && (
+          <span className="stage-hint" data-hidden={ready}>
+            {hint}
+          </span>
+        )}
+      </div>
+      {!compact && (
+        <figcaption className="stage-tools">
+          <div className="seg" role="group" aria-label="Material finish">
+            <button type="button" aria-pressed={finish === 'steel'} onClick={() => setFinish('steel')} disabled={!show3D}>
+              Steel
+            </button>
+            {canBrass && (
+              <button type="button" aria-pressed={finish === 'brass'} onClick={() => setFinish('brass')} disabled={!show3D}>
+                Brass
+              </button>
+            )}
+          </div>
+          {show3D && (
+            <>
+              <div className="seg">
+                <button type="button" aria-pressed={xray} onClick={() => setXray((v) => !v)}>
+                  X-ray
+                </button>
+              </div>
+              <button type="button" className="btn btn-sm" onClick={() => setResetKey((k) => k + 1)}>
+                <Icon name="reset" size={16} /> Reset
+              </button>
+            </>
+          )}
+          <button type="button" className="btn btn-sm" aria-pressed={life} onClick={toggleLife} disabled={!hasOutline}>
+            {life ? <Icon name="close" size={16} /> : <Icon name="share" size={16} style={{ rotate: '90deg' }} />} Life size
+          </button>
+          {arUrl && (
+            <a className="btn btn-sm" href={arUrl}>
+              View in AR
+            </a>
+          )}
+        </figcaption>
+      )}
+    </figure>
+  )
+}
+

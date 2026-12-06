@@ -1,0 +1,16 @@
+node_modules
+dist
+dist-ssr
+.prerender
+playwright-report
+test-results
+.lighthouseci
+reports
+public/data
+public/models
+src/data/generated
+src/assets/fonts
+src/assets/fonts
+*.log
+.DS_Store
+Thumbs.db

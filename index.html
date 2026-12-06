@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en" data-theme="__NRB_DEFAULT_THEME__">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>NRB Hydraulics</title>
+    <meta name="description" content="NRB Hydraulics catalogue: cone-and-thread hydraulic fittings with 3D views, catalogue dimensions and a one-click enquiry." />
+    <meta name="theme-color" content="#09090a" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script>
+      // Theme before first paint. Default dark; the visitor's choice is remembered.
+      ;(function () {
+        try {
+          var t = localStorage.getItem('nrb-theme')
+          var m = new URLSearchParams(location.search).get('theme')
+          t = m === 'light' || m === 'dark' ? m : t
+          if (t !== 'light' && t !== 'dark') t = '__NRB_DEFAULT_THEME__'
+          document.documentElement.dataset.theme = t
+          document.documentElement.style.colorScheme = t
+        } catch (e) {}
+      })()
+    </script>
+    __NRB_HEAD__
+    <script type="module" src="/src/main.tsx"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
