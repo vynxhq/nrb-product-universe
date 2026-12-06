@@ -58,6 +58,7 @@ export default function ProductPage() {
   const { product, status } = useProduct(id.toLowerCase())
   const { unit, review } = usePrefs()
   const lines = useRequest((s) => s.lines)
+  const remove = useRequest((s) => s.remove)
   const { flash, add } = useAddLine()
   const [material, setMaterial] = useState('')
   const [qty, setQty] = useState(1)
@@ -93,6 +94,7 @@ export default function ProductPage() {
       unit={unit}
       review={review}
       lines={lines}
+      remove={remove}
       flash={flash}
       add={add}
       material={material}
@@ -121,6 +123,7 @@ interface ViewProps {
   unit: Unit
   review: boolean
   lines: RequestLine[]
+  remove: (key: string) => void
   flash: string | null
   add: (p: Summary, material?: string, qty?: number) => void
   material: string
@@ -141,7 +144,7 @@ interface ViewProps {
  * those, so this view is skipped for them: on a phone that saves two full passes over the page.
  * The two parts that need the page's own address, which is unknown at build time, read it themselves.
  */
-const ProductView = memo(function ProductView({ summary, product, full, unit, review, lines, flash, add, material, setMaterial, qty, setQty, lifeDrawing, setLifeDrawing, dimsOn, setDimsOn, compat, siblings }: ViewProps) {
+const ProductView = memo(function ProductView({ summary, product, full, unit, review, lines, remove, flash, add, material, setMaterial, qty, setQty, lifeDrawing, setLifeDrawing, dimsOn, setDimsOn, compat, siblings }: ViewProps) {
   const family = familyBySlug.get(summary.familySlug)
   // the 3D stage is told there is no model until the full record arrives
   const p = full ? (product as Product) : null
@@ -273,8 +276,28 @@ const ProductView = memo(function ProductView({ summary, product, full, unit, re
                 <Icon name="check" size={16} /> {flash}
               </span>
             )}
+            {inList.length > 0 && (
+              <ul className="added-lines" aria-label="This part in the request list">
+                {inList.map((l) => (
+                  <li key={l.key}>
+                    <span>
+                      <span className="mono">{l.material || 'Any material'}</span>
+                      <span className="muted"> × {l.qty}</span>
+                    </span>
+                    <button
+                      type="button"
+                      className="icon-btn"
+                      aria-label={`Remove ${summary.partNumber}${l.material ? ` in ${l.material}` : ''} from the request list`}
+                      onClick={() => remove(l.key)}
+                    >
+                      <Icon name="close" size={18} />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
             <Link to="/request/" className="btn btn-block">
-              {inList.length ? `In the request list (${inList.reduce((n, l) => n + l.qty, 0)}) · review and send` : 'Review the request list'}
+              {inList.length ? `Review and send (${inList.reduce((n, l) => n + l.qty, 0)})` : 'Review the request list'}
             </Link>
           </section>
 
@@ -294,8 +317,10 @@ const ProductView = memo(function ProductView({ summary, product, full, unit, re
             <Icon name="sliders" size={16} /> Configure this family
           </Link>
         </div>
-        <div className="two-col-spec">
-          <dl className="spec">
+        <div className="spec-grid">
+          <div className="spec-col">
+            <h3 className="spec-sub">Details</h3>
+            <dl className="spec">
             <div>
               <dt>Part number</dt>
               <dd>
@@ -362,9 +387,11 @@ const ProductView = memo(function ProductView({ summary, product, full, unit, re
                 <dd>{p.sources.parkerReference}</dd>
               </div>
             )}
-          </dl>
-          <div className="stack" style={{ gap: 12 }}>
-            <p className="small muted">What this part works with:</p>
+            </dl>
+          </div>
+          <div className="spec-col">
+            <h3 className="spec-sub">Works with</h3>
+            <div className="stack" style={{ gap: 18 }}>
             {compat.groups.map((g) => (
               <PartLinks key={g.title} group={g} unit={unit} review={review} />
             ))}
@@ -373,8 +400,9 @@ const ProductView = memo(function ProductView({ summary, product, full, unit, re
                 <Icon name="info" size={18} />
                 <span>{g}</span>
               </div>
-            ))}
-            <Link className="btn btn-sm" to={`/request/?add=${summary.id}`} style={{ justifySelf: 'start' }}>
+              ))}
+            </div>
+            <Link className="btn btn-block spec-cta" to={`/request/?add=${summary.id}`}>
               Ask NRB about the parts that assemble with it
             </Link>
           </div>

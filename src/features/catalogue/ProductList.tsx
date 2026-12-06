@@ -87,13 +87,16 @@ export const ProductTable = memo(function ProductTable({ items, review, unit, sh
         <thead>
           <tr>
             <th scope="col">Part number</th>
-            {showFamily && <th scope="col">Family</th>}
+            {showFamily && (
+              <th scope="col" className="col-family">
+                Family
+              </th>
+            )}
             <th scope="col">Size</th>
             <th scope="col">Thread / ends</th>
             <th scope="col">Pressure</th>
             <th scope="col">Hex F</th>
             <th scope="col">Length L</th>
-            <th scope="col">Material</th>
             {review && (
               <>
                 <th scope="col">NRB confirmed</th>
@@ -113,7 +116,7 @@ export const ProductTable = memo(function ProductTable({ items, review, unit, sh
                     <PartNumberText p={p} review={review} />
                   </Link>
                 </td>
-                {showFamily && <td>{p.family}</td>}
+                {showFamily && <td className="col-family">{p.family}</td>}
                 <td className="wrapcell">{displaySize(p)}</td>
                 <td className="wrapcell">{threadText(p)}</td>
                 <td>
@@ -121,7 +124,6 @@ export const ProductTable = memo(function ProductTable({ items, review, unit, sh
                 </td>
                 <td title={f.note ?? undefined}>{f.text}</td>
                 <td title={l.note ?? undefined}>{l.text}</td>
-                <td className="wrapcell">{p.materials.join(', ')}</td>
                 {review && (
                   <>
                     <td>{p.confirmed ? 'yes' : 'no'}</td>
@@ -135,7 +137,7 @@ export const ProductTable = memo(function ProductTable({ items, review, unit, sh
         {items.length === 0 && (
           <tfoot>
             <tr>
-              <td colSpan={review ? 10 : 8}>No product matches.</td>
+              <td colSpan={review ? 9 : 7}>No product matches.</td>
             </tr>
           </tfoot>
         )}

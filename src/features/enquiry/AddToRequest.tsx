@@ -34,18 +34,22 @@ export function useAddLine() {
   }
 }
 
-/** Compact add button for lists. */
+/** Compact add button for lists. Once the line is in the list it takes it off again: a mistake is undone where it was made. */
 export function AddButton({ product, material = '', label = 'Add', done }: { product: Summary; material?: string; label?: string; done?: boolean }) {
   const add = useRequest((s) => s.add)
+  const remove = useRequest((s) => s.remove)
+  const line = lineFromProduct(product, material, 1)
+  const inList = useRequest((s) => s.lines.some((l) => l.key === line.key))
+  const on = inList || Boolean(done)
   return (
     <button
       type="button"
       className="btn btn-sm"
-      aria-label={`Add ${product.partNumber} to the request list`}
-      aria-pressed={done}
-      onClick={() => add(lineFromProduct(product, material, 1))}
+      aria-label={on ? `Remove ${product.partNumber} from the request list` : `Add ${product.partNumber} to the request list`}
+      aria-pressed={on}
+      onClick={() => (inList ? remove(line.key) : add(line))}
     >
-      <Icon name={done ? 'check' : 'plus'} size={16} /> {label}
+      <Icon name={on ? 'close' : 'plus'} size={16} /> {on ? 'Remove' : label}
     </button>
   )
 }

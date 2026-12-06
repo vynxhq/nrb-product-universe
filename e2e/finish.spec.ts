@@ -49,6 +49,23 @@ test('the header shows the request count and empties with the list', async ({ pa
   await expect(page.locator('.cart-count')).toHaveCount(0)
 })
 
+test('a line added on a product page is taken off on the same page', async ({ page }) => {
+  await page.goto(go('products/adpt-4mp-6mpm/'), { waitUntil: 'networkidle' })
+  await page.getByRole('button', { name: 'Add to request' }).click()
+  await expect(page.locator('.cart-count')).toHaveText('1')
+  await page.getByRole('button', { name: 'Remove ADPT 4MP-6MPM from the request list' }).click()
+  await expect(page.locator('.cart-count')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Remove ADPT 4MP-6MPM from the request list' })).toHaveCount(0)
+})
+
+test('a compatible part in the list is added and taken off with the same button', async ({ page }) => {
+  await page.goto(go('products/adpt-12mp-16mpm/'), { waitUntil: 'networkidle' })
+  await page.getByRole('button', { name: 'Add NUT-12-BSPP to the request list' }).click()
+  await expect(page.locator('.cart-count')).toHaveText('1')
+  await page.getByRole('button', { name: 'Remove NUT-12-BSPP from the request list' }).click()
+  await expect(page.locator('.cart-count')).toHaveCount(0)
+})
+
 test('the layout also holds at 320 px, the narrowest phone', async ({ browser }, testInfo) => {
   test.skip(testInfo.project.name !== 'mobile', 'checked once')
   const context = await browser.newContext({ viewport: { width: 320, height: 640 }, baseURL: 'http://localhost:4173', serviceWorkers: 'block' })

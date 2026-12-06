@@ -79,6 +79,8 @@ export const Stage = memo(function Stage({ summary, product, unit, compact }: St
   const glb = product?.glb ?? null
   const canBrass = summary.materials.some((m) => /brass/i.test(m))
   const show3D = Boolean(glb) && asked && !failed && !limits.saveData && limits.webgl
+  // once the model is drawn, the drawing underneath is hidden: two pictures on one another spoil the 3D view
+  const modelDrawn = show3D && ready
   const drawing = useMemo(() => drawingOf(summary, product), [summary, product])
   const hasOutline = Boolean(drawing.outline)
 
@@ -108,7 +110,7 @@ export const Stage = memo(function Stage({ summary, product, unit, compact }: St
 
   return (
     <figure className="stage" style={{ margin: 0, minWidth: 0 }}>
-      <div className="stage-art" ref={art}>
+      <div className={modelDrawn ? 'stage-art stage-3d-live' : 'stage-art'} ref={art}>
         <div className="stage-poster">
           <PartDrawing product={drawing} unit={unit} detailed={false} lifeSize={life && !show3D} />
         </div>
@@ -143,7 +145,7 @@ export const Stage = memo(function Stage({ summary, product, unit, compact }: St
             </span>
           )}
         </div>
-        {glb && !show3D && !failed && !limits.saveData && limits.webgl && (
+        {glb && !compact && !show3D && !failed && !limits.saveData && limits.webgl && (
           <button type="button" className="btn btn-primary stage-3d" onClick={() => setAsked(true)}>
             <Icon name="cube" size={18} /> View in 3D
           </button>

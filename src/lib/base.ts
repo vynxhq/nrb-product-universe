@@ -30,8 +30,14 @@ export function dashOf(sizeIn: number): number {
 
 export function inchTextOfDash(dash: number): string {
   const whole = Math.floor(dash / 16)
-  const rest = dash % 16
-  const frac = rest === 0 ? '' : rest === 8 ? '1/2' : rest === 4 ? '1/4' : rest === 12 ? '3/4' : `${rest}/16`
+  let rest = dash % 16
+  let den = 16
+  // 2/16 of an inch is written 1/8, as NRB writes it
+  while (rest > 0 && rest % 2 === 0) {
+    rest /= 2
+    den /= 2
+  }
+  const frac = rest ? `${rest}/${den}` : ''
   if (whole === 0) return `${frac}"`
   return frac ? `${whole} ${frac}"` : `${whole}"`
 }
