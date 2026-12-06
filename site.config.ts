@@ -54,11 +54,8 @@ const config = {
     },
   },
 
-  /** Decision 7 (NRB): show Parker cross-references on public pages. Off until NRB decides. */
-  showParkerReferences: false,
-
-  /** Decision 6 (NRB): NRB has issued part numbers for the rows flagged draft in the data. Off until confirmed. */
-  draftPartNumbersConfirmed: false,
+  // Parker cross-references are shown wherever the data holds one (the direction set for this project).
+  // A part number flagged draft in the data is marked as such in review mode.
 
   /** Should-have 9: privacy-friendly analytics. Off by default: nothing is loaded, nothing is collected. */
   analytics: {

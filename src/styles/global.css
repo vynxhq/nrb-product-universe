@@ -55,10 +55,15 @@
 }
 
 /* Inter variable (400 to 700) and JetBrains Mono, self-hosted: no request leaves this site for a font. */
+/*
+ * `optional`: the faces are preloaded, so on a normal connection they are there for the first paint. On a slow
+ * one the system typefaces stand in for that visit. The page is then laid out once: with `swap` the late
+ * arrival of the faces redid the layout of the whole page and held the phone's main thread for it.
+ */
 @font-face {
   font-family: 'Inter';
   font-style: normal;
-  font-display: swap;
+  font-display: optional;
   font-weight: 100 900;
   src: url('../assets/fonts/inter-latin-wght-normal.woff2') format('woff2-variations');
 }
@@ -66,7 +71,7 @@
 @font-face {
   font-family: 'JetBrains Mono';
   font-style: normal;
-  font-display: swap;
+  font-display: optional;
   font-weight: 400;
   src: url('../assets/fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2');
 }
@@ -76,7 +81,7 @@
 @font-face {
   font-family: 'JetBrains Mono';
   font-style: normal;
-  font-display: swap;
+  font-display: optional;
   font-weight: 500 900;
   src: url('../assets/fonts/jetbrains-mono-latin-500-normal.woff2') format('woff2');
 }
@@ -2370,6 +2375,12 @@ summary,
 
 .stage-hint {
   z-index: 4;
+}
+
+/* what sits below the first screen is laid out when it is scrolled to, not when the page opens */
+.content-later {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 600px;
 }
 
 /* the tag and the hint float over the stage: they are not layers that fill it */
