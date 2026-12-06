@@ -51,7 +51,8 @@ describe('choices', () => {
 
   it('offers the sizes of a dash-numbered family as dash numbers', () => {
     const nuts = products.filter((p) => p.familySlug === 'jic-nut')
-    const expected = [...new Set(nuts.map((p) => p.dashSize))].sort((a, b) => a - b).map(String)
+    for (const nut of nuts) expect(nut.dashSize, nut.partNumber).not.toBeNull()
+    const expected = [...new Set(nuts.map((p) => p.dashSize!))].sort((a, b) => a - b).map(String)
     expect(choices('jic-nut', 'size-thread', 'a', null).map((c) => c.value).sort((a, b) => Number(a) - Number(b))).toEqual(expected)
     expect(choices('jic-nut', 'size-thread', 'a', null).find((c) => c.value === '4')?.label).toBe('1/4"  (−04)')
   })
