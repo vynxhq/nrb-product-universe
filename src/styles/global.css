@@ -3171,6 +3171,11 @@ details.card > summary::marker {
 }
 
 .tile-3d {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 6px;
+  white-space: nowrap;
   font-size: 0.75rem;
   color: var(--text-3);
 }

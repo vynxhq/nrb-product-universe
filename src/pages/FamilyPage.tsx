@@ -129,14 +129,6 @@ export default function FamilyPage() {
             </ul>
           </div>
           <div className="card card-pad stack" style={{ gap: 6 }}>
-            <h3>Industries</h3>
-            <ul className="prose small">
-              {copy.industries.map((a) => (
-                <li key={a}>{a}</li>
-              ))}
-            </ul>
-          </div>
-          <div className="card card-pad stack" style={{ gap: 6 }}>
             <h3>Compatible media</h3>
             <p className="small muted">{copy.media}</p>
           </div>

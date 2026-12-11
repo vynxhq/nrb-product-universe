@@ -102,6 +102,11 @@ test('home: a 3D showcase, a 3D count on every family tile, and a stat that lead
   const tiles = page.locator('.tile .tile-3d')
   await expect(tiles).toHaveCount(11)
   await expect(tiles.first()).toContainText(/\d+ in 3D/)
+  // each family says its own thing, once
+  const described = page.locator('a.tile[href*="/families/"]')
+  await expect(described).toHaveCount(11)
+  for (const tile of await described.all()) await expect(tile.locator('p')).toHaveCount(1)
+  expect(new Set(await described.locator('p').allInnerTexts()).size, 'eleven different descriptions').toBe(11)
 })
 
 test('family page: the picture and a button open the family in 3D', async ({ page }) => {

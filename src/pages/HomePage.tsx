@@ -118,10 +118,10 @@ export default function HomePage() {
                 </span>
                 <span>
                   <h3>{f.name}</h3>
-                  <p>{copyFor(f).summary}</p>,                  
-                  <p>{copyFor(f).summary}</p><span className="tile-3d">
-                  <p>{copyFor(f).summary}</p>  <Icon name="cube" size={13} /> {products.filter((p) => p.familySlug === f.slug && p.hasModel).length} in 3D
-                  <p>{copyFor(f).summary}</p></span>
+                  <p>{copyFor(f).summary}</p>
+                  <span className="tile-3d">
+                    <Icon name="cube" size={13} /> {products.filter((p) => p.familySlug === f.slug && p.hasModel).length} in 3D
+                  </span>
                 </span>
                 <span className="n">{f.count}</span>
               </Link>
