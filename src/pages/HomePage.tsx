@@ -25,6 +25,8 @@ export default function HomePage() {
     description: `NRB Hydraulics catalogue: ${products.length} configurations of cone-and-thread hydraulic fittings in ${families.length} families, with 3D views, catalogue dimensions and a one-click enquiry by email or WhatsApp.`,
   })
   const modelled = products.filter((p) => p.hasModel).length
+  // the part shown in the 3D showcase: the first one that has a rendered picture
+  const showcase = products.find((p) => p.hasModel && p.thumb) ?? null
   return (
     <main id="main" tabIndex={-1} className="page">
       <section className="hero">
@@ -47,6 +49,25 @@ export default function HomePage() {
             </div>
           </div>
           <div className="stack" style={{ gap: 12 }}>
+            {showcase && (
+              <section className="showcase" aria-labelledby="showcase-h">
+                <span className="showcase-art">
+                  <img src={`${import.meta.env.BASE_URL}${showcase.thumb}`} alt={`3D model of ${showcase.partNumber}, a ${showcase.family.toLowerCase()}`} width={132} height={132} decoding="async" />
+                </span>
+                <div>
+                  <h2 id="showcase-h">See every part in 3D</h2>
+                  <p>All {modelled} configurations as models you can turn, zoom and pull apart.</p>
+                  <div className="btn-row">
+                    <Link className="btn btn-primary btn-sm" to={`/3d/?p=${showcase.id}`}>
+                      <Icon name="cube" size={16} /> Open in 3D
+                    </Link>
+                    <Link className="btn btn-sm" to="/3d/">
+                      All {modelled} models
+                    </Link>
+                  </div>
+                </div>
+              </section>
+            )}
             <div className="stat-row">
               <div className="stat">
                 <span className="v">{products.length}</span>
@@ -56,9 +77,9 @@ export default function HomePage() {
                 <span className="v">{families.length}</span>
                 <span className="k">product families</span>
               </div>
-              <Link className="stat stat-link" to="/catalogue/?g=1" aria-label="See the ${modelled} configurations with a 3D model">
+              <Link className="stat stat-link" to="/3d/" aria-label={`See the ${modelled} configurations as 3D models`}>
                 <span className="v">{modelled}</span>
-                <span className="k">with a 3D model</span>
+                <span className="k">as 3D models</span>
               </Link>
             </div>
             <div className="card card-pad stack" style={{ gap: 8 }}>
@@ -97,7 +118,10 @@ export default function HomePage() {
                 </span>
                 <span>
                   <h3>{f.name}</h3>
-                  <p>{copyFor(f).summary}</p>
+                  <p>{copyFor(f).summary}</p>,                  
+                  <p>{copyFor(f).summary}</p><span className="tile-3d">
+                  <p>{copyFor(f).summary}</p>  <Icon name="cube" size={13} /> {products.filter((p) => p.familySlug === f.slug && p.hasModel).length} in 3D
+                  <p>{copyFor(f).summary}</p></span>
                 </span>
                 <span className="n">{f.count}</span>
               </Link>

@@ -4,6 +4,7 @@ import type { Summary, Unit } from '../../lib/types'
 import { formatCatalogueLength, formatPressure } from '../../lib/units'
 import { displaySize, shortCode } from '../../lib/products'
 import { ProductArt } from '../../components/FamilyArt'
+import { Icon } from '../../components/Icons'
 
 /** Part number as the site prints it. The draft mark is for review mode only. */
 export function PartNumberText({ p, review }: { p: Pick<Summary, 'partNumber' | 'draft'>; review?: boolean }) {
@@ -43,6 +44,7 @@ export const ProductCards = memo(function ProductCards({ items, review, unit }: 
     <ul className="cards" aria-label="Products">
       {items.map((p) => (
         <li key={p.id}>
+          <div className="pcard-row">
           <Link to={`/products/${p.id}/`} className="pcard" data-pid={p.id}>
             <span className="pcard-glyph" data-nss>
               <ProductArt product={p} />
@@ -51,10 +53,7 @@ export const ProductCards = memo(function ProductCards({ items, review, unit }: 
               <span className="pn">
                 <PartNumberText p={p} review={review} />
               </span>
-              <span className="fam">
-                {p.family}
-                {p.hasModel ? ' · 3D' : ''}
-              </span>
+              <span className="fam">{p.family}</span>
               <span className="sz">{displaySize(p)}</span>
               <span className="facts">
                 <span>
@@ -73,6 +72,13 @@ export const ProductCards = memo(function ProductCards({ items, review, unit }: 
               </span>
             </span>
           </Link>
+          {p.hasModel && (
+            <Link className="pcard-3d" to={`/products/${p.id}/?view=3d`} aria-label={`3D model of ${p.partNumber}`}>
+              <Icon name="cube" size={20} />
+              3D
+            </Link>
+          )}
+          </div>
         </li>
       ))}
     </ul>
@@ -97,10 +103,13 @@ export const ProductTable = memo(function ProductTable({ items, review, unit, sh
             <th scope="col">Pressure</th>
             <th scope="col">Hex F</th>
             <th scope="col">Length L</th>
+            <th scope="col" className="col-3d">
+              3D
+            </th>
             {review && (
               <>
                 <th scope="col">NRB confirmed</th>
-                <th scope="col">3D</th>
+                <th scope="col">Model file</th>
               </>
             )}
           </tr>
@@ -124,6 +133,14 @@ export const ProductTable = memo(function ProductTable({ items, review, unit, sh
                 </td>
                 <td title={f.note ?? undefined}>{f.text}</td>
                 <td title={l.note ?? undefined}>{l.text}</td>
+                <td className="col-3d">
+                  {p.hasModel && (
+                    <Link className="tbl-3d" to={`/products/${p.id}/?view=3d`} aria-label={`3D model of ${p.partNumber}`}>
+                      <Icon name="cube" size={16} />
+                      3D
+                    </Link>
+                  )}
+                </td>
                 {review && (
                   <>
                     <td>{p.confirmed ? 'yes' : 'no'}</td>
@@ -137,7 +154,7 @@ export const ProductTable = memo(function ProductTable({ items, review, unit, sh
         {items.length === 0 && (
           <tfoot>
             <tr>
-              <td colSpan={review ? 9 : 7}>No product matches.</td>
+              <td colSpan={review ? 11 : 9}>No product matches.</td>
             </tr>
           </tfoot>
         )}

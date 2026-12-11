@@ -196,7 +196,8 @@ function DecoderResult({ result, unit, raw }: { result: ReturnType<typeof decode
           <span className="badge badge-accent">Exact match</span>
         </div>
         {result.exact.map((p) => (
-          <Link key={p.id} to={`/products/${p.id}/`} className="pcard" style={{ borderColor: 'var(--edge-strong)' }}>
+          <div key={p.id} className="pcard-row">
+          <Link to={`/products/${p.id}/`} className="pcard" style={{ borderColor: 'var(--edge-strong)' }}>
             <span className="pcard-glyph" data-nss>
               <ProductArt product={p} />
             </span>
@@ -211,8 +212,15 @@ function DecoderResult({ result, unit, raw }: { result: ReturnType<typeof decode
               </span>
             </span>
           </Link>
+          {p.hasModel && (
+            <Link className="pcard-3d" to={`/3d/?p=${p.id}`} aria-label={`3D model of ${p.partNumber}`}>
+              <Icon name="cube" size={20} />
+              3D
+            </Link>
+          )}
+          </div>
         ))}
-        <p className="small muted">Open the product for its drawing, specification and enquiry buttons.</p>
+        <p className="small muted">Open the product for its drawing, specification and enquiry buttons, or choose 3D for its model.</p>
       </section>
     )
   }

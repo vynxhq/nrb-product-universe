@@ -9,7 +9,7 @@ interface RawFamily {
 }
 /** Compact row: [id, part number, family slug, size, dash size, psi, bar, thread, end 1, end 2, materials, source, model, draft, F, L, OD, ID, dimension source, then silhouette stations] */
 type RawEnd = [string, number, string]
-type RawRow = [string, string, string, string, number | null, number, number, string | null, RawEnd | null, RawEnd | null, string[], string, number, number, string | null, string | null, string | null, string | null, string, ...number[]] & { slice(start: number): number[] }
+type RawRow = [string, string, string, string, number | null, number, number, string | null, RawEnd | null, RawEnd | null, string[], string, number, number, string | null, string | null, string | null, string | null, string, string | null, ...number[]] & { slice(start: number): number[] }
 interface RawFile {
   generatedFrom: string
   dataStatus: string
@@ -75,7 +75,8 @@ function fromRow(r: RawRow): Summary {
     threadKeys: threadKeysOf(r[7], endCodes),
     endCodes,
     source: r[18],
-    profile: pairs((r as unknown as number[]).slice(19)),
+    thumb: r[19],
+    profile: pairs((r as unknown as number[]).slice(20)),
   }
 }
 

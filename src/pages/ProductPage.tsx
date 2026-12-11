@@ -1,12 +1,12 @@
 import { memo, useMemo, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useParams, useSearchParams } from 'react-router'
 import config from '../../site.config'
 import { Icon } from '../components/Icons'
 import { Share } from '../components/Share'
 import { copyFor } from '../content/families'
 import { brandTitle, usePageMeta } from '../lib/meta'
 import { buildEnquiry, EMPTY_CONTACT, lineFromProduct, mailtoUrl, whatsappUrl, type RequestLine } from '../lib/enquiry'
-import { usePageUrl } from '../lib/hooks'
+import { useHydrated, usePageUrl } from '../lib/hooks'
 import { compatibility, byId, dimIn, familyBySlug, outlineFromSummary, products, type Compatibility } from '../lib/products'
 import { useProduct } from '../lib/productData'
 import { track } from '../lib/track'
@@ -54,6 +54,9 @@ function Missing({ id }: { id: string }) {
 
 export default function ProductPage() {
   const { id = '' } = useParams()
+  const [params] = useSearchParams()
+  // a 3D link (/products/<id>/?view=3d) opens the page with the model on; read once hydrated, like every address-bar state
+  const in3D = useHydrated() && params.get('view') === '3d'
   const summary = byId(id)
   const { product, status } = useProduct(id.toLowerCase())
   const { unit, review } = usePrefs()
@@ -107,6 +110,7 @@ export default function ProductPage() {
       setDimsOn={setDimsOn}
       compat={compat!}
       siblings={siblings}
+      in3D={in3D}
     />
   )
 }
@@ -136,6 +140,8 @@ interface ViewProps {
   setDimsOn: (setter: (on: boolean) => boolean) => void
   compat: Compatibility
   siblings: Summary[]
+  /** Open with the 3D model on. */
+  in3D: boolean
 }
 
 /**
@@ -144,7 +150,7 @@ interface ViewProps {
  * those, so this view is skipped for them: on a phone that saves two full passes over the page.
  * The two parts that need the page's own address, which is unknown at build time, read it themselves.
  */
-const ProductView = memo(function ProductView({ summary, product, full, unit, review, lines, remove, flash, add, material, setMaterial, qty, setQty, lifeDrawing, setLifeDrawing, dimsOn, setDimsOn, compat, siblings }: ViewProps) {
+const ProductView = memo(function ProductView({ summary, product, full, unit, review, lines, remove, flash, add, material, setMaterial, qty, setQty, lifeDrawing, setLifeDrawing, dimsOn, setDimsOn, compat, siblings, in3D }: ViewProps) {
   const family = familyBySlug.get(summary.familySlug)
   // the 3D stage is told there is no model until the full record arrives
   const p = full ? (product as Product) : null
@@ -189,7 +195,7 @@ const ProductView = memo(function ProductView({ summary, product, full, unit, re
 
       <div className="product-grid">
         <div className="stack" style={{ gap: 16 }}>
-          <Stage summary={summary} product={p} unit={unit} />
+          <Stage summary={summary} product={p} unit={unit} startIn3D={in3D} />
 
           <section className="card card-pad stack" style={{ gap: 10 }} aria-labelledby="drawing-h">
             <div className="toolbar">

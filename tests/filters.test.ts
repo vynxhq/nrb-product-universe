@@ -15,8 +15,7 @@ describe('parseFilters and toSearchParams round-trip', () => {
   it('reads a filter link and writes the same one back', () => {
     const sp = new URLSearchParams('f=adaptor,male-connector&s=4,6&t=NPT&e=MPM&p=15000&m=SS316L&d=1&q=npt&sort=size')
     const filters = parseFilters(sp)
-    expect(filters).toEqual({ f: ['adaptor', 'male-connector'], s: [4, 6], t: ['NPT'], e: ['MPM'], p: [15000], m: ['SS316L'], d: true, g: false })
-    expect(toSearchParams({ ...filters, g: true }, 'npt', 'size').toString()).toBe(sp.toString().replace('&q=npt', '&g=1&q=npt'))
+    expect(filters).toEqual({ f: ['adaptor', 'male-connector'], s: [4, 6], t: ['NPT'], e: ['MPM'], p: [15000], m: ['SS316L'], d: true })
     expect(toSearchParams(filters, 'npt', 'size').toString()).toBe(sp.toString())
   })
 

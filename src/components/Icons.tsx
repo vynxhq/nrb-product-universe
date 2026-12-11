@@ -10,6 +10,7 @@ export type IconName =
   | 'chevron'
   | 'check'
   | 'cube'
+  | 'book'
   | 'share'
   | 'qr'
   | 'download'
@@ -35,6 +36,7 @@ const paths: Record<IconName, string> = {
   chevron: 'M9 6l6 6-6 6',
   check: 'M5 12.5l4.5 4.5L19 7.5',
   cube: 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5',
+  book: 'M5 4h13a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4zM5 18a2 2 0 0 1 2-2h13M9 8h7',
   share: 'M4 12v7h16v-7M12 15V4M8.5 7.5L12 4l3.5 3.5',
   qr: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h3v3h-3zM17 17h3v3h-3z',
   download: 'M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19h14',

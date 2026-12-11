@@ -7,9 +7,21 @@ import { Icon } from './Icons'
 
 const NAV = [
   { to: '/catalogue/', label: 'Catalogue', icon: 'list' as const, end: true },
-  { to: '/configure/', label: 'Configure', icon: 'sliders' as const, end: true },
-  { to: '/decoder/', label: 'Decode a part number', short: 'Decoder', icon: 'search' as const, end: true },
-  { to: '/reference/', label: 'Reference', icon: 'cube' as const, end: true },
+  { to: '/3d/', label: '3D models', icon: 'cube' as const, end: true },
+  {
+    to: '/configure/',
+    label: 'Configure',
+    icon: 'sliders' as const,
+    end: true,
+  },
+  {
+    to: '/decoder/',
+    label: 'Decode a part number',
+    short: 'Decoder',
+    icon: 'search' as const,
+    end: true,
+  },
+  { to: '/reference/', label: 'Reference', icon: 'book' as const, end: true },
 ]
 
 export function DraftNotice() {
@@ -37,7 +49,7 @@ export function UnitToggle() {
 
 export function Header() {
   const { theme, toggleTheme, review, setReview } = usePrefs()
-  const lines = useRequest((s) => s.lines)
+  const lines = useRequest(s => s.lines)
   const total = lines.reduce((n, l) => n + l.qty, 0)
   return (
     <>
@@ -60,7 +72,7 @@ export function Header() {
             </div>
           </div>
           <nav className="site-nav" aria-label="Main">
-            {NAV.map((n) => (
+            {NAV.map(n => (
               <NavLink key={n.to} to={n.to} end={n.end}>
                 <Icon name={n.icon} size={16} />
                 <span>{n.label}</span>
@@ -74,13 +86,7 @@ export function Header() {
             {!review && (
               // full size, at the end of the strip; on a phone the strip scrolls and would clip it,
               // so there the switch in the page footer is the way in
-              <button
-                type="button"
-                className="icon-btn nav-review"
-                onClick={() => setReview(true)}
-                aria-label="Turn on review mode"
-                title="Review mode: for NRB's validation"
-              >
+              <button type="button" className="icon-btn nav-review" onClick={() => setReview(true)} aria-label="Turn on review mode" title="Review mode: for NRB's validation">
                 <Icon name="info" size={16} />
               </button>
             )}
@@ -96,15 +102,17 @@ export function Header() {
           <Icon name="list" size={20} />
           <span>Catalogue</span>
         </NavLink>
+        <NavLink to="/3d/" end>
+          <Icon name="cube" size={20} />
+          <span>3D</span>
+        </NavLink>
         <NavLink to="/configure/" end>
           <Icon name="sliders" size={20} />
           <span>Configure</span>
         </NavLink>
         <NavLink to="/request/" end>
           <Icon name="list" size={20} />
-          <span>
-            Request{total > 0 ? ` (${total > 99 ? '99+' : total})` : ''}
-          </span>
+          <span>Request{total > 0 ? ` (${total > 99 ? '99+' : total})` : ''}</span>
         </NavLink>
       </nav>
     </>
@@ -119,15 +127,16 @@ export function Footer() {
         <div className="footer-grid">
           <div className="stack" style={{ gap: 10 }}>
             <Wordmark to="/" />
-            <p style={{ maxWidth: '36ch' }}>
-              Every configuration is shown in full: sizes, threads, pressure ratings and dimensions. NRB confirms dimensions with the quotation.
-            </p>
+            <p style={{ maxWidth: '36ch' }}>Every configuration is shown in full: sizes, threads, pressure ratings and dimensions. NRB confirms dimensions with the quotation.</p>
           </div>
           <div>
             <h3>Explore</h3>
             <ul>
               <li>
                 <Link to="/catalogue/">Catalogue</Link>
+              </li>
+              <li>
+                <Link to="/3d/">3D models</Link>
               </li>
               <li>
                 <Link to="/reference/">Reference tools</Link>
@@ -169,9 +178,7 @@ export function Footer() {
           </div>
         </div>
         <hr className="rule" />
-        <p>
-          {config.brand}. Dimensions in inches as NRB writes them; millimetres are converted. No prices are shown: every enquiry is a request for quotation.
-        </p>
+        <p>{config.brand}. Dimensions in inches as NRB writes them; millimetres are converted. No prices are shown: every enquiry is a request for quotation.</p>
       </div>
     </footer>
   )

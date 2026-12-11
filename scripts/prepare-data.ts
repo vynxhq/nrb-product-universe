@@ -4,12 +4,14 @@
  *   src/data/generated/index.json   light catalogue index, bundled at build time
  *   public/data/products/<id>.json  one full record per product (geometry, sources, review)
  *   public/models/<family>/*.glb    3D models
+ *   public/models/<family>/*-thumb.webp   a small picture of each model, for the lists
  *   public/data/families.json       family list with counts (review tools)
  *
  * The site never reads from the source folder at run time.
  * Run with:  npm run prepare:data     (Node 22.12+ or 24: TypeScript is stripped natively)
  */
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import sharp from 'sharp'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -356,6 +358,7 @@ for (const p of raw.products) {
   }
 
   let outline: ReturnType<typeof outlineFor> = null
+  let thumb: string | null = null
   if (p.model) {
     for (const kind of ['glb', 'png', 'svg'] as const) {
       const file = must(p.model[kind], `${p.id}: model without ${kind}`)
@@ -368,6 +371,14 @@ for (const p of raw.products) {
     copyFileSync(path.join(sourceDir, must(p.model.glb, 'glb')), path.join(target, glbName))
     // the generated four-view drawing is opened from the review notes
     copyFileSync(path.join(sourceDir, must(p.model.svg, 'svg')), path.join(target, path.basename(p.model.svg)))
+    // a small picture of the model for the lists: the isometric quarter of its four-view render
+    const thumbName = `${glbName.replace(/.glb$/, '')}-thumb.webp`
+    await sharp(path.join(sourceDir, must(p.model.png, 'png')))
+      .extract({ left: 512, top: 512, width: 512, height: 512 })
+      .resize(512, 512)
+      .webp({ quality: 80 })
+      .toFile(path.join(target, thumbName))
+    thumb = `models/${p.familySlug}/${thumbName}`
 
     // The public drawing places the catalogue callouts on this outline, so the two must agree.
     // only a part with both catalogue callouts can be checked against them (a pipe nipple is published by OD and ID)
@@ -403,6 +414,7 @@ for (const p of raw.products) {
     p.partNumberIsDraft ? 1 : 0,
     ...shownDims(p),
     p.sources.dimensionSource,
+    thumb,
     // silhouette stations [x, half-height, x, half-height, ...] in inches, for the small drawings in lists
     ...((outline as { profile: [number, number][] } | null)?.profile.flat() ?? []),
   ])

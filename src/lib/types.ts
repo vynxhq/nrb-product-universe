@@ -98,6 +98,8 @@ export interface Summary {
   threadKeys: string[]
   /** End codes (MP, HP, MPM, HPM, NPTM, NPTF). */
   endCodes: EndCode[]
+  /** Path of a small rendered picture of the model under the site's base path, or null. */
+  thumb: string | null
   /** Silhouette of the 3D model for the small drawings in lists: [x from the left end, half-height] in inches. Null when there is no model. */
   profile: [number, number][] | null
 }

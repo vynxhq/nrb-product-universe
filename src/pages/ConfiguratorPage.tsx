@@ -213,6 +213,11 @@ export default function ConfiguratorPage() {
           {preview && (
             <Stage summary={preview} product={previewData.product} unit={unit} compact />
           )}
+          {preview?.hasModel && (
+            <Link className="link-3d" to={`/3d/?p=${preview.id}`}>
+              <Icon name="cube" size={16} /> View this part in 3D
+            </Link>
+          )}
           {!family && <p className="small muted">The part appears here as you choose.</p>}
           {family && matched.length > 0 && (
             <section className="card card-pad stack" style={{ gap: 10 }} aria-live="polite">

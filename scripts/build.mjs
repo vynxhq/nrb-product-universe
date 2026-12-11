@@ -46,7 +46,7 @@ const index = JSON.parse(readFileSync(path.join(dist, 'data', 'index.json'), 'ut
 
 const routes = [
   { path: '/', file: 'index.html' },
-  ...['catalogue', 'decoder', 'configure', 'request', 'reference', 'find', 'review', 'offline'].map((r) => ({ path: `/${r}`, file: `${r}/index.html` })),
+  ...['catalogue', '3d', 'decoder', 'configure', 'request', 'reference', 'find', 'review', 'offline'].map((r) => ({ path: `/${r}`, file: `${r}/index.html` })),
   ...index.families.map((f) => ({ path: `/families/${f.slug}`, file: `families/${f.slug}/index.html` })),
   ...index.products.map((row) => ({ path: `/products/${row[0]}`, file: `products/${row[0]}/index.html` })),
   { path: '/this-page-does-not-exist', file: '404.html' },

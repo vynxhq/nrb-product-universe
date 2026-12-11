@@ -13,6 +13,12 @@ const root = path.resolve(import.meta.dirname, '..')
 const full = (id: string): Product => JSON.parse(readFileSync(path.join(root, 'public', 'data', 'products', `${id}.json`), 'utf8'))
 
 describe('the index', () => {
+  it('gives every product a rendered picture, and the file is there', () => {
+    for (const p of products) {
+      expect(p.thumb, p.id).toMatch(/^models\/[^/]+\/.+-thumb\.webp$/)
+      expect(existsSync(path.join(root, 'public', p.thumb!)), p.id).toBe(true)
+    }
+  })
   it('holds 280 products in 11 families, as the workbook does', () => {
     expect(products.length).toBe(280)
     expect(families.length).toBe(11)

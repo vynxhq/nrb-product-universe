@@ -46,7 +46,7 @@ function sectionCuts(root: Group, axis: number): { min: number; cuts: number[]; 
   const bins = 96
   const radius = new Float32Array(bins)
   const v = new Vector3()
-  root.traverse((object) => {
+  root.traverse(object => {
     if (!(object as Mesh).isMesh) return
     const positions = (object as Mesh).geometry.getAttribute('position')
     for (let i = 0; i < positions.count; i++) {
@@ -80,12 +80,12 @@ function sectionCuts(root: Group, axis: number): { min: number; cuts: number[]; 
   for (const j of jumps.sort((a, b) => b.size - a.size)) {
     if (j.size < 0.1) break
     if (j.at < 7 || j.at > bins - 7) continue
-    if (chosen.some((c) => Math.abs(c - j.at) < 8)) continue
+    if (chosen.some(c => Math.abs(c - j.at) < 8)) continue
     chosen.push(j.at)
     if (chosen.length === MAX_CUTS) break
   }
   chosen.sort((a, b) => a - b)
-  return { min, cuts: chosen.map((c) => min + (c / bins) * length), length }
+  return { min, cuts: chosen.map(c => min + (c / bins) * length), length }
 }
 
 interface ModelProps {
@@ -93,20 +93,22 @@ interface ModelProps {
   finish: Finish
   xray: boolean
   explode: boolean
+  /** Called once this model is in place. */
+  onReady?: () => void
 }
 
 /**
  * The model, drawn in one piece or pulled apart at its shoulders. The scene graph is three's, so it is
  * built and removed in an effect; React only decides which state it is in.
  */
-function Model({ url, finish, xray, explode }: ModelProps) {
+function Model({ url, finish, xray, explode, onReady }: ModelProps) {
   const { scene } = useGLTF(url, false)
   const group = useRef<Group>(null)
   const slabs = useRef<Group[]>([])
   /** For each slab, the two planes that bound it, in the model's own units. */
   const bounds = useRef<[Plane, Plane][]>([])
   const progress = useRef(0)
-  const invalidate = useThree((s) => s.invalidate)
+  const invalidate = useThree(s => s.invalidate)
   const reduceMotion = useMemo(() => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches, [])
 
   // The models are metres, centred, axis along their longest side. Work in millimetres and put the longest axis across the screen.
@@ -114,7 +116,12 @@ function Model({ url, finish, xray, explode }: ModelProps) {
     const size = new Box3().setFromObject(scene).getSize(new Vector3())
     const longest = size.x >= size.z ? 0 : 2
     const found = explode ? sectionCuts(scene, longest) : { min: 0, cuts: [], length: 0 }
-    return { axis: longest, sideways: size.z > size.x * 1.05, box: found, cuts: explode ? found.cuts : [] }
+    return {
+      axis: longest,
+      sideways: size.z > size.x * 1.05,
+      box: found,
+      cuts: explode ? found.cuts : [],
+    }
   }, [scene, explode])
 
   const spread = useMemo(() => (cuts.length ? box.length * (0.22 + cuts.length * 0.02) : 0), [cuts.length, box.length])
@@ -133,7 +140,7 @@ function Model({ url, finish, xray, explode }: ModelProps) {
       if (clips) limits.push(clips)
       const material = makeMaterial(finish, xray, clips)
       made.push(material)
-      clone.traverse((object) => {
+      clone.traverse(object => {
         if ((object as Mesh).isMesh) (object as Mesh).material = material
       })
       const holder = new Group()
@@ -145,12 +152,14 @@ function Model({ url, finish, xray, explode }: ModelProps) {
     bounds.current = limits
     progress.current = reduceMotion || !cuts.length ? 1 : 0
     invalidate()
+    onReady?.()
     return () => {
       for (const node of nodes) host.remove(node)
       for (const material of made) material.dispose()
       slabs.current = []
       bounds.current = []
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- onReady tells the page the model is in place; it must not rebuild the model
   }, [scene, axis, box, cuts, finish, xray, reduceMotion, invalidate])
 
   useFrame((_, delta) => {
@@ -176,18 +185,25 @@ function Model({ url, finish, xray, explode }: ModelProps) {
     })
   })
 
-  return (
-    <group ref={group} rotation={[0, sideways ? Math.PI / 2 : 0, 0]} scale={1000} />
-  )
+  return <group ref={group} rotation={[0, sideways ? Math.PI / 2 : 0, 0]} scale={1000} />
 }
 
 /** Places the camera: far enough to frame the part, or at the exact distance that shows it at life size. */
 function CameraRig({ size, lifeSize }: { size: { x: number; y: number; z: number }; lifeSize: boolean }) {
-  const camera = useThree((s) => s.camera) as { fov: number; position: Vector3; updateProjectionMatrix: () => void }
-  const controls = useThree((s) => s.controls) as { target: Vector3; update: () => void; minDistance: number; maxDistance: number } | null
-  const height = useThree((s) => s.size.height)
-  const width = useThree((s) => s.size.width)
-  const invalidate = useThree((s) => s.invalidate)
+  const camera = useThree(s => s.camera) as {
+    fov: number
+    position: Vector3
+    updateProjectionMatrix: () => void
+  }
+  const controls = useThree(s => s.controls) as {
+    target: Vector3
+    update: () => void
+    minDistance: number
+    maxDistance: number
+  } | null
+  const height = useThree(s => s.size.height)
+  const width = useThree(s => s.size.width)
+  const invalidate = useThree(s => s.invalidate)
 
   useEffect(() => {
     const fov = (camera.fov * Math.PI) / 180
@@ -221,6 +237,10 @@ export interface Viewer3DProps {
   explode: boolean
   lifeSize: boolean
   onReady: () => void
+  /** Called each time a model is in place, also when one model replaces another in the same view. */
+  onModelReady?: () => void
+  /** Turn slowly by itself until the visitor touches the view. */
+  turning?: boolean
   label: string
 }
 
@@ -229,18 +249,23 @@ export interface Viewer3DProps {
  * is downloaded for a page that is only read. Renders on demand, so it uses no battery while still.
  * Arrow keys turn the part in steps of a few degrees; the pointer turns it freely.
  */
-export default function Viewer3D({ url, finish, xray, explode, lifeSize, onReady, label }: Viewer3DProps) {
+export default function Viewer3D({ url, finish, xray, explode, lifeSize, onReady, onModelReady, turning = false, label }: Viewer3DProps) {
   const src = withBase(url)
   const [turn, setTurn] = useState({ x: 0, y: 0, step: 0 })
+  // the slow turn runs until the view is touched; a new model starts it again
+  // remembered per model, so another model in the same view turns again
+  const [stoppedOn, setStoppedOn] = useState<string | null>(null)
+  const auto = turning && stoppedOn !== src
+  const stop = () => setStoppedOn(src)
 
   useEffect(() => () => useGLTF.clear(src), [src])
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     const step = 0.18
-    if (e.key === 'ArrowLeft') setTurn((t) => ({ x: t.x - step, y: t.y, step: t.step + 1 }))
-    else if (e.key === 'ArrowRight') setTurn((t) => ({ x: t.x + step, y: t.y, step: t.step + 1 }))
-    else if (e.key === 'ArrowUp') setTurn((t) => ({ x: t.x, y: t.y - step, step: t.step + 1 }))
-    else if (e.key === 'ArrowDown') setTurn((t) => ({ x: t.x, y: t.y + step, step: t.step + 1 }))
+    if (e.key === 'ArrowLeft') setTurn(t => ({ x: t.x - step, y: t.y, step: t.step + 1 }))
+    else if (e.key === 'ArrowRight') setTurn(t => ({ x: t.x + step, y: t.y, step: t.step + 1 }))
+    else if (e.key === 'ArrowUp') setTurn(t => ({ x: t.x, y: t.y - step, step: t.step + 1 }))
+    else if (e.key === 'ArrowDown') setTurn(t => ({ x: t.x, y: t.y + step, step: t.step + 1 }))
     else return
     // the arrows turn the part here, so they must not scroll the page as well
     e.preventDefault()
@@ -249,12 +274,17 @@ export default function Viewer3D({ url, finish, xray, explode, lifeSize, onReady
   return (
     // The focusable element is this wrapper: the 3D library does not pass tabIndex on to its canvas,
     // so without it the view could not be reached by keyboard and the arrow keys did nothing.
-    <div className="viewer" tabIndex={0} role="img" aria-label={label} onKeyDown={onKeyDown}>
+    <div className="viewer" tabIndex={0} role="img" aria-label={label} onKeyDown={onKeyDown} onPointerDown={stop} onWheel={stop}>
       <Canvas
         frameloop="demand"
         dpr={[1, 1.75]}
         camera={{ fov: 32, near: 1, far: 60000, position: [0, 0, 200] }}
-        gl={{ antialias: true, alpha: true, powerPreference: 'high-performance', localClippingEnabled: true }}
+        gl={{
+          antialias: true,
+          alpha: true,
+          powerPreference: 'high-performance',
+          localClippingEnabled: true,
+        }}
         onCreated={({ gl }) => {
           gl.setClearColor(0x000000, 0)
           onReady()
@@ -268,27 +298,43 @@ export default function Viewer3D({ url, finish, xray, explode, lifeSize, onReady
           <Lightformer form="rect" intensity={1.1} position={[120, 10, 40]} rotation-y={-Math.PI / 2} scale={[160, 120, 1]} target={[0, 0, 0]} />
           <Lightformer form="ring" intensity={1.6} position={[0, 40, -140]} scale={140} target={[0, 0, 0]} />
         </Environment>
-        <Rig url={src} finish={finish} xray={xray} explode={explode} lifeSize={lifeSize} turn={turn} />
-        <OrbitControls makeDefault enablePan={false} enableDamping={false} rotateSpeed={0.9} zoomSpeed={0.7} />
+        <Rig url={src} finish={finish} xray={xray} explode={explode} lifeSize={lifeSize} turn={turn} onModelReady={onModelReady} />
+        <KeepTurning on={auto} />
+        <OrbitControls makeDefault enablePan={false} enableDamping={false} rotateSpeed={0.9} zoomSpeed={0.7} autoRotate={auto} autoRotateSpeed={1.6} />
       </Canvas>
     </div>
   )
 }
 
-function Rig(props: ModelProps & { lifeSize: boolean; turn: { x: number; y: number; step: number } }) {
+function Rig(
+  props: ModelProps & {
+    lifeSize: boolean
+    turn: { x: number; y: number; step: number }
+    onModelReady?: () => void
+  },
+) {
   return (
     <>
       <Turn turn={props.turn}>
-        <Model url={props.url} finish={props.finish} xray={props.xray} explode={props.explode} />
+        <Model url={props.url} finish={props.finish} xray={props.xray} explode={props.explode} onReady={props.onModelReady} />
       </Turn>
       <SizeProbe {...props} />
     </>
   )
 }
 
+/** Asks for the next frame while the slow turn runs: the view draws only when asked, so it uses no battery when still. */
+function KeepTurning({ on }: { on: boolean }) {
+  const invalidate = useThree(s => s.invalidate)
+  useFrame(() => {
+    if (on) invalidate()
+  })
+  return null
+}
+
 /** Applies the keyboard turns around the orbit centre, on top of whatever the pointer did. The models are centred on the origin. */
 function Turn({ turn, children }: { turn: { x: number; y: number; step: number }; children: React.ReactNode }) {
-  const invalidate = useThree((s) => s.invalidate)
+  const invalidate = useThree(s => s.invalidate)
   useEffect(() => invalidate(), [turn, invalidate])
   return <group rotation={[turn.y, turn.x, 0]}>{children}</group>
 }

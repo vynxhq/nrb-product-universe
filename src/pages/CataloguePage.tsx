@@ -25,7 +25,7 @@ import {
 import { useHydrated } from '../lib/hooks'
 import { brandTitle, usePageMeta } from '../lib/meta'
 
-const FACETS: { key: Exclude<FacetKey, 'd' | 'g'>; label: string }[] = [
+const FACETS: { key: Exclude<FacetKey, 'd'>; label: string }[] = [
   { key: 'f', label: 'Family' },
   { key: 's', label: 'Size' },
   { key: 't', label: 'Thread' },
@@ -44,7 +44,7 @@ function optionLabel(facet: FacetKey, option: { value: string; label: string }):
 const isSelected = (filters: Filters, facet: FacetKey, value: string): boolean =>
   filters[facet] === true ? value === '1' : Array.isArray(filters[facet]) ? (filters[facet] as (string | number)[]).some((v) => String(v) === value) : false
 
-function Facet({ facet, label, filters, base, onToggle }: { facet: Exclude<FacetKey, 'd' | 'g'>; label: string; filters: Filters; base: Summary[]; onToggle: (facet: FacetKey, value: string) => void }) {
+function Facet({ facet, label, filters, base, onToggle }: { facet: Exclude<FacetKey, 'd'>; label: string; filters: Filters; base: Summary[]; onToggle: (facet: FacetKey, value: string) => void }) {
   const counts = useMemo(() => facetCounts(base, filters, facet), [base, filters, facet])
   const selectedCount = (filters[facet] as (string | number)[]).length
   return (
@@ -79,7 +79,6 @@ function ActiveFilters({ filters, onRemove, onClear }: { filters: Filters; onRem
     }
   }
   if (filters.d) items.push({ facet: 'd', value: '1', label: 'Dimensions published by NRB' })
-  if (filters.g) items.push({ facet: 'g', value: '1', label: '3D model' })
   if (!items.length) return null
   return (
     <div className="active-filters" aria-label="Active filters">
@@ -126,7 +125,7 @@ export default function CataloguePage() {
   }
   const toggle = (facet: FacetKey, value: string) => {
     let next: Filters
-    if (facet === 'd' || facet === 'g') next = { ...filters, [facet]: !filters[facet] }
+    if (facet === 'd') next = { ...filters, [facet]: !filters[facet] }
     else {
       const numeric = facet === 's' || facet === 'p'
       const list = (filters[facet] as (string | number)[]).map(String)
@@ -149,11 +148,6 @@ export default function CataloguePage() {
           <input type="checkbox" checked={filters.d} onChange={() => toggle('d', '1')} />
           <span>Dimensions published by NRB</span>
           <span className="n">{facetCounts(base, filters, 'd').get('1') ?? 0}</span>
-        </label>
-        <label className="check">
-          <input type="checkbox" checked={filters.g} onChange={() => toggle('g', '1')} />
-          <span>Interactive 3D model</span>
-          <span className="n">{facetCounts(base, filters, 'g').get('1') ?? 0}</span>
         </label>
       </div>
       <button type="button" className="btn btn-sm btn-block" onClick={clear} disabled={!active}>

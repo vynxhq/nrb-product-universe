@@ -12,6 +12,7 @@ import FamilyPage from '../pages/FamilyPage'
  * the catalogue's own links lead to most, so they come with the first file.
  */
 const CataloguePage = lazy(() => import('../pages/CataloguePage'))
+const ModelsPage = lazy(() => import('../pages/ModelsPage'))
 const ConfiguratorPage = lazy(() => import('../pages/ConfiguratorPage'))
 const DecoderPage = lazy(() => import('../pages/DecoderPage'))
 const FindPage = lazy(() => import('../pages/FindPage'))
@@ -48,6 +49,7 @@ export function App() {
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/catalogue" element={<CataloguePage />} />
+            <Route path="/3d" element={<ModelsPage />} />
             <Route path="/products/:id" element={<ProductPage />} />
             <Route path="/families/:slug" element={<FamilyPage />} />
             <Route path="/decoder" element={<DecoderPage />} />

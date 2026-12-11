@@ -76,10 +76,19 @@ export default function FamilyPage() {
             <Link className="btn" to={catalogueQuery({ f: [family.slug] })}>
               Filter this family
             </Link>
+            <Link className="btn" to={`/3d/?f=${family.slug}`}>
+              <Icon name="cube" size={18} /> View in 3D
+            </Link>
           </div>
         </div>
         <div className="family-hero-art" data-nss>
-          {sample.hasModel ? <FamilySample id={sample.id} unit={unit} /> : <FamilyArt slug={family.slug} className="fam-art" title={`Schematic drawing of a ${family.name.toLowerCase()}`} />}
+          {sample.hasModel && sample.thumb ? (
+            <FamilyShowcase id={sample.id} />
+          ) : sample.hasModel ? (
+            <FamilySample id={sample.id} unit={unit} />
+          ) : (
+            <FamilyArt slug={family.slug} className="fam-art" title={`Schematic drawing of a ${family.name.toLowerCase()}`} />
+          )}
         </div>
       </header>
 
@@ -89,7 +98,16 @@ export default function FamilyPage() {
         <Stat k="Working pressure" v={pressures.map((p) => `up to ${Number(p) / 1000}K psi`).join(' · ')} />
         <Stat k="Materials" v={materials.join(' · ')} />
         {hexes.length > 0 && <Stat k="Hex across flats" v={`${hexes.length} sizes`} />}
-        <Stat k="3D models" v={`${list.filter((p) => p.hasModel).length} of ${list.length}`} />
+        <div>
+          <span className="eyebrow">
+            <Link to={`/3d/?f=${family.slug}`}>3D models</Link>
+          </span>
+          <p className="small" style={{ color: 'var(--text-2)', marginTop: 4, overflowWrap: 'anywhere' }}>
+            <Link to={`/3d/?f=${family.slug}`}>
+              {list.filter((p) => p.hasModel).length} of {list.length}
+            </Link>
+          </p>
+        </div>
       </section>
 
       <section className="stack-l">
@@ -207,6 +225,22 @@ function Stat({ k, v }: { k: string; v: string }) {
       <p className="small" style={{ color: 'var(--text-2)', marginTop: 4, overflowWrap: 'anywhere' }}>
         {v}
       </p>
+    </div>
+  )
+}
+
+/** The family's sample part as a rendered picture, one press from its live model. */
+function FamilyShowcase({ id }: { id: string }) {
+  const summary = byId(id)
+  if (!summary?.thumb) return null
+  return (
+    <div className="family-showcase">
+      <Link className="family-showcase-art" to={`/3d/?p=${id}`} aria-label={`3D model of ${summary.partNumber}`}>
+        <img src={`${import.meta.env.BASE_URL}${summary.thumb}`} alt={`3D model of ${summary.partNumber}`} width={320} height={320} loading="lazy" decoding="async" />
+      </Link>
+      <Link className="btn btn-primary btn-sm" to={`/3d/?p=${id}`}>
+        <Icon name="cube" size={16} /> View in 3D
+      </Link>
     </div>
   )
 }

@@ -2044,7 +2044,7 @@ a.eyebrow {
   bottom: 0;
   z-index: 45;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   background: var(--panel-solid);
   border-top: 1px solid var(--line);
   padding-bottom: env(safe-area-inset-bottom);
@@ -2834,4 +2834,378 @@ details.card > summary::marker {
 .stat-link:hover .v,
 .stat-link:focus-visible .v {
   color: var(--accent-text);
+}
+
+/* ---------- the 3D page ---------- */
+/* the model comes first on a phone; on a wide screen the families sit above, the picker beside the model */
+.models-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.models-body > .models-viewer {
+  order: 1;
+}
+
+.models-body > .models-families {
+  order: 2;
+}
+
+.models-body > .models-picker {
+  order: 3;
+}
+
+.models-head {
+  display: grid;
+  gap: 8px;
+}
+
+@media (min-width: 900px) {
+  .models-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(300px, 0.8fr);
+    gap: 16px 28px;
+    align-items: start;
+  }
+
+  .models-body > * {
+    order: 0;
+  }
+
+  .models-body > .models-families {
+    grid-column: 1 / -1;
+  }
+
+  .models-head {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: end;
+    gap: 24px;
+  }
+
+  .models-head .lede {
+    margin: 0;
+  }
+}
+
+.models-viewer > .stage {
+  border: 1px solid var(--line);
+  border-radius: var(--r-l);
+  background: var(--panel-solid);
+  overflow: hidden;
+}
+
+/* on this page the model is the point: the drawing never shows behind it while it loads */
+.models-viewer:has(.stage-canvas) .stage-poster {
+  opacity: 0;
+}
+
+.models-part h2.models-pn {
+  font-size: 1.25rem;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.models-part .seg {
+  flex: none;
+}
+
+.models-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 14px;
+  background: transparent;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--fg);
+  cursor: pointer;
+}
+
+.models-step:hover {
+  background: var(--faint);
+}
+
+.models-actions {
+  flex-wrap: wrap;
+}
+
+.models-picker {
+  position: sticky;
+  top: calc(var(--header-h) + 12px);
+  padding: 14px;
+}
+
+.models-picker-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.models-picker-head h2 {
+  margin: 0;
+  font-weight: 600;
+}
+
+/* one scroll for the whole list of models, and only when it is longer than the screen */
+.models-list {
+  list-style: none;
+  display: grid;
+  gap: 2px;
+  margin-top: 6px;
+  max-height: calc(100vh - var(--header-h) - 160px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.models-item {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 64px;
+  padding: 4px 8px;
+  border-radius: var(--r-m);
+  text-align: left;
+  background: transparent;
+  color: var(--fg);
+  font-size: 0.875rem;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+
+.models-item:hover {
+  background: var(--faint);
+}
+
+.models-item[aria-current='true'] {
+  background: var(--faint);
+  border-color: var(--accent);
+}
+
+.models-thumb {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--r-s);
+  background: #f1f1ee;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.models-thumb img,
+.models-thumb svg {
+  width: 100%;
+  height: 100%;
+}
+
+.models-families {
+  margin-bottom: 4px;
+}
+
+.models-families .chip {
+  cursor: pointer;
+  border: 1px solid var(--line);
+  background: none;
+  color: var(--fg);
+  font: inherit;
+}
+
+.models-families .chip[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--faint);
+}
+
+.models-families .chip .n {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--text-3);
+}
+
+@media (max-width: 1023.98px) {
+  .models-list {
+    max-height: 520px;
+  }
+
+  .models-picker {
+    position: static;
+  }
+}
+
+/* ---------- 3D controls on the lists ---------- */
+/* a card is a link to the product page; the 3D control is a second link beside it, never inside it */
+.pcard-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: stretch;
+}
+
+.pcard-3d,
+.tbl-3d {
+  display: inline-grid;
+  place-items: center;
+  gap: 4px;
+  color: var(--accent-text);
+  text-decoration: none;
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.pcard-3d {
+  grid-template-rows: auto auto;
+  min-width: 64px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-left: 0;
+  border-radius: 0 var(--r-m) var(--r-m) 0;
+  background: var(--panel-solid);
+}
+
+.pcard-row .pcard {
+  border-radius: var(--r-m) 0 0 var(--r-m);
+  height: 100%;
+}
+
+.pcard-3d:hover,
+.pcard-3d:focus-visible,
+.tbl-3d:hover,
+.tbl-3d:focus-visible {
+  color: var(--accent-text);
+  text-decoration: underline;
+}
+
+.tbl-3d {
+  grid-template-columns: auto auto;
+  min-height: 32px;
+  padding: 4px 0 4px 8px;
+  margin: -4px 0 -4px -8px;
+  border-radius: var(--r-s);
+}
+
+.tbl-3d:hover {
+  background: var(--faint);
+  text-decoration: none;
+}
+
+/* ---------- the 3D showcase on the home page ---------- */
+.showcase {
+  position: relative;
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  border-radius: var(--r-l);
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  background: var(--panel-solid);
+}
+
+.showcase-art {
+  width: 132px;
+  height: 132px;
+  border-radius: var(--r-m);
+  background: #f1f1ee;
+  overflow: hidden;
+}
+
+.showcase-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.showcase h2 {
+  margin: 0 0 4px;
+  font-size: 1.125rem;
+}
+
+.showcase p {
+  margin: 0 0 12px;
+  font-size: 0.875rem;
+  color: var(--text-2);
+}
+
+.showcase .btn-row {
+  flex-wrap: wrap;
+}
+
+@media (max-width: 520px) {
+  .showcase {
+    grid-template-columns: 104px minmax(0, 1fr);
+    padding: 12px;
+  }
+
+  .showcase-art {
+    width: 104px;
+    height: 104px;
+  }
+}
+
+/* a "3D" button that stands on its own, under a drawing */
+.link-3d {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.link-3d:hover {
+  color: var(--on-accent);
+  text-decoration: underline;
+}
+
+.tile-3d {
+  font-size: 0.75rem;
+  color: var(--text-3);
+}
+
+/* the family page's sample part: its picture and one button to the live model */
+.family-showcase {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 14px;
+  justify-items: center;
+  min-height: 230px;
+  height: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--r-l);
+  background: radial-gradient(90% 80% at 50% 40%, var(--raise), var(--panel-solid) 90%);
+  padding: 16px 12px 14px;
+}
+
+.family-showcase-art {
+  display: block;
+  height: 100%;
+  min-height: 0;
+  aspect-ratio: 1;
+  max-width: 100%;
+  border-radius: var(--r-m);
+  overflow: hidden;
+}
+
+.family-showcase-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transition: scale var(--t) var(--ease);
+}
+
+.family-showcase-art:hover img {
+  scale: 1.04;
 }

@@ -16,7 +16,7 @@ npm run dev        # http://localhost:5173/nrb-product-universe/
 ## Build, preview, test
 
 ```bash
-npm run build      # writes dist/ : 301 pages
+npm run build      # writes dist/ : 302 pages
 npm run preview    # http://localhost:4173/nrb-product-universe/
 npm run verify     # typecheck, lint, unit tests, then the end-to-end suite on phone, tablet and desktop
 npm run lighthouse # mobile Lighthouse on the home, a family and a product page; needs the preview running
@@ -46,6 +46,21 @@ representative shapes built from the rest of the parameters (NRB's catalogue whe
 Parker reference, standard references and inference). A product page says **Approximate model** wherever its
 dimensions are not from NRB's catalogue. The Excel workbook prepared for NRB lists the source and confidence of
 every parameter.
+
+The models are reached from everywhere, and every way ends on a live model:
+
+- **The 3D page** (`/3d/`) is the main way: a large viewer that is on as soon as the page opens, the family's
+  parts beside it as pictures to step through, and previous / next across all 280. `/3d/?p=<id>` opens one
+  part, `/3d/?f=<family>` one family. It is in the top navigation, the phone tab bar and the footer.
+- **Catalogue cards and table rows** carry a 3D control that opens the product page with the model on
+  (`/products/<id>/?view=3d`).
+- The **home page** shows a 3D showcase and a 3D count on every family tile; a **family page** shows its
+  sample part as a picture with "View in 3D"; the **configurator** and the **decoder** link the part they
+  land on into the 3D page.
+- An ordinary product page still loads its model only on request ("View in 3D").
+
+Each model's four-view render is cut into a small WebP picture (`*-thumb.webp`) when the data is prepared;
+the lists show those, never live models.
 
 Models are generated outside this repository (`gen_forma.py` and `gen_forma_more.py` in the project's work
 folder) into `Forma Pilot`, then exported into `webapp-data` by `export_webapp_data.py`.
