@@ -403,7 +403,7 @@ const ProductView = memo(function ProductView({ summary, product, full, unit, re
               ))}
             </div>
             <Link className="btn btn-block spec-cta" to={`/request/?add=${summary.id}`}>
-              Ask NRB about the parts that assemble with it
+              Ask NRB which parts fit this one
             </Link>
           </div>
         </div>

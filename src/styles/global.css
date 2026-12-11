@@ -858,8 +858,8 @@ textarea.input:focus {
   align-items: center;
   gap: 8px;
   min-height: 32px;
-  padding: 4px 8px;
-  margin: 0 -8px;
+  padding: 4px 6px;
+  margin: 0;
   border-radius: var(--r-s);
   font-size: 0.8125rem;
   line-height: 1.35;
@@ -2410,13 +2410,12 @@ summary,
   font-weight: 600;
 }
 
-/* the same call to action on every product page: full width of its column, one height */
+/* the same call to action on every product page and every screen width: the full width of its column, one line, one height */
 .spec-cta {
   min-height: 46px;
   margin-top: 6px;
-  text-align: center;
-  line-height: 1.25;
-  padding: 10px 16px;
+  white-space: nowrap;
+  font-size: 0.875rem;
 }
 
 /* a secondary value sits under the first, never beside it, so nothing can run into it */
