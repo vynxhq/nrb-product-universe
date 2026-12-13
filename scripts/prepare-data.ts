@@ -374,7 +374,8 @@ for (const p of raw.products) {
     // a small picture of the model for the lists: the isometric quarter of its four-view render
     const thumbName = `${glbName.replace(/.glb$/, '')}-thumb.webp`
     await sharp(path.join(sourceDir, must(p.model.png, 'png')))
-      .extract({ left: 512, top: 512, width: 512, height: 512 })
+      // the render writes a small view label in the corner of each quarter: the crop starts below it
+      .extract({ left: 536, top: 532, width: 488, height: 488 })
       .resize(512, 512)
       .webp({ quality: 80 })
       .toFile(path.join(target, thumbName))

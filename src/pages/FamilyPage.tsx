@@ -5,7 +5,7 @@ import { FamilyArt } from '../components/FamilyArt'
 import { ProductList } from '../features/catalogue/ProductList'
 import { copyFor } from '../content/families'
 import { catalogueQuery, searchProducts, sortProducts, SORTS, type SortKey } from '../lib/filters'
-import { inchTextOfDash } from '../lib/base'
+import { inchTextOfDash, parseInch } from '../lib/base'
 import { brandTitle, usePageMeta } from '../lib/meta'
 import { THREAD_DESCRIPTIONS } from '../lib/legend'
 import { byId, familyBySlug, outlineFromSummary, products } from '../lib/products'
@@ -93,7 +93,11 @@ export default function FamilyPage() {
       </header>
 
       <section className="card card-pad stats-grid" aria-label="What this family covers">
-        <Stat k="Sizes" v={sizes.length ? sizes.map((s) => inchTextOfDash(s)).join(' · ') : endSizes.map((s) => `${inchTextOfDash(Math.round(Number(s) * 16))}`).join(' · ')} />
+        {/* a family sized by its thread (a pipe nipple) has no dash number: its sizes are written as they are */}
+        <Stat
+          k="Sizes"
+          v={sizes.length ? sizes.map((s) => inchTextOfDash(s)).join(' · ') : endSizes.length ? endSizes.map((s) => `${inchTextOfDash(Math.round(Number(s) * 16))}`).join(' · ') : unique(list.map((p) => p.size)).sort((a, b) => (parseInch(a) ?? 0) - (parseInch(b) ?? 0)).join(' · ')}
+        />
         <Stat k="Thread or type" v={threads.length ? threads.map((t) => THREAD_DESCRIPTIONS[t] ?? t).join(' · ') : family.description} />
         <Stat k="Working pressure" v={pressures.map((p) => `up to ${Number(p) / 1000}K psi`).join(' · ')} />
         <Stat k="Materials" v={materials.join(' · ')} />

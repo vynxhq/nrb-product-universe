@@ -171,3 +171,14 @@ test('no page errors on the 3D page', async ({ page }) => {
   await page.waitForTimeout(1500)
   expect(errors).toEqual([])
 })
+
+test('no figure on a family page and no row of the thread chart is left blank', async ({ page }) => {
+  for (const slug of ['pipe-nipple', 'adaptor', 'jic-nut', 'steel-tube-end']) {
+    await page.goto(go(`families/${slug}/`), { waitUntil: 'networkidle' })
+    const blank = await page.locator('.stats-grid > div').evaluateAll((ds) => ds.filter((d) => !(d.querySelector('p')?.textContent ?? '').trim()).map((d) => d.querySelector('.eyebrow')?.textContent))
+    expect(blank, slug).toEqual([])
+  }
+  await page.goto(go('reference/'), { waitUntil: 'networkidle' })
+  const blankRows = await page.locator('main table tbody tr').evaluateAll((rows) => rows.filter((r) => [...r.children].some((c) => !(c.textContent ?? '').trim())).length)
+  expect(blankRows).toBe(0)
+})

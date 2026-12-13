@@ -82,7 +82,10 @@ export default function ReferencePage() {
               </tr>
             </thead>
             <tbody>
-              {threads.map((t) => (
+              {/* a key that is neither a thread nor a series (a ferrule type) has no line in a thread chart */}
+              {threads
+                .filter((t) => t.tpi || t.series)
+                .map((t) => (
                 <tr key={t.designation}>
                   <td className="mono">{t.designation}</td>
                   <td className="num">{t.tpi}</td>
